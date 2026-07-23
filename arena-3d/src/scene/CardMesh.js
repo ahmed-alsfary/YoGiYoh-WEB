@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ZONE_W, ZONE_H } from './Field.js';
 import { animator } from '../anim.js';
+import { PERF } from '../perf.js';
 
 export const CARD_W = ZONE_W * 0.92;
 export const CARD_H = ZONE_H * 0.92;
@@ -56,6 +57,36 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   ctx.fillText(line, x, yy);
 }
 
+function makeStatsTexture(atk, def) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(2, 8, 18, 0.97)';
+  ctx.fillRect(4, 4, 504, 120);
+  ctx.strokeStyle = '#d8fbff';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(6.5, 6.5, 499, 115);
+  ctx.font = 'bold 68px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = '#ff1828';
+  ctx.fillStyle = '#ff4a55';
+  ctx.fillText(String(atk ?? 0), 152, 66);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('/', 256, 66);
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = '#168dff';
+  ctx.fillStyle = '#4ab5ff';
+  ctx.fillText(String(def ?? 0), 360, 66);
+  ctx.shadowBlur = 0;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 /** Official-style card back art */
 export const CARD_BACK_URL = '/cards/card-back.jpg';
 export const sharedBackTexture = loadTexture(CARD_BACK_URL);
@@ -81,24 +112,45 @@ export class CardMesh {
 
     this._frontMat = new THREE.MeshStandardMaterial({
       map: front,
-      roughness: 0.45,
-      metalness: 0.1,
+      roughness: 0.22,
+      metalness: 0.12,
     });
     this._backMat = new THREE.MeshStandardMaterial({
       map: sharedBackTexture,
-      roughness: 0.5,
+      roughness: 0.3,
       metalness: 0.15,
     });
-    const side = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.6 });
+    const side = new THREE.MeshStandardMaterial({
+      color: 0x1c1712,
+      roughness: 0.35,
+      metalness: 0.35,
+    });
 
     const materials = [side, side, side, side, this._frontMat, this._backMat];
     const geo = new THREE.BoxGeometry(CARD_W, CARD_H, CARD_D);
     this.mesh = new THREE.Mesh(geo, materials);
-    this.mesh.castShadow = false;
-    this.mesh.receiveShadow = false;
+    this.mesh.castShadow = PERF.shadows;
+    this.mesh.receiveShadow = PERF.shadows;
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.y = this.baseY;
     this.mesh.userData = { type: 'card', card: this };
+
+    const isMonster = data.type === 'monster' || data.type === 'extra';
+    this.statPlate = null;
+    if (isMonster) {
+      const statsTexture = makeStatsTexture(data.atk, data.def);
+      this.statPlate = new THREE.Mesh(
+        new THREE.PlaneGeometry(CARD_W * 1.22, 0.34),
+        new THREE.MeshBasicMaterial({
+          map: statsTexture,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      );
+      this.statPlate.rotation.x = -Math.PI / 2;
+      this.statPlate.renderOrder = 3;
+    }
 
     const glowGeo = new THREE.PlaneGeometry(CARD_W * 1.08, CARD_H * 1.08);
     this.glow = new THREE.Mesh(
@@ -139,6 +191,21 @@ export class CardMesh {
     }
   }
 
+  /** ضع شارة الإحصاءات على أرض الملعب؛ تستخدم أيضاً مع الاستدعاء الطقسي. */
+  placeStatsOnZone(zone, parent, visible = !this.faceDown) {
+    if (!this.statPlate) return;
+    if (!this.statPlate.parent) parent.add(this.statPlate);
+    const { x, z } = zone.mesh.position;
+    // جهة اللاعب يوجد خلفها صف السحر/الفخ؛ ضع الشارة نحو منتصف الملعب كي لا تُحجب.
+    const towardCenter = zone.owner === 'player' ? -1 : 1;
+    this.statPlate.position.set(
+      x,
+      zone.mesh.position.y + 0.02,
+      z + CARD_H * 0.76 * towardCenter,
+    );
+    this.statPlate.visible = visible;
+  }
+
   /**
    * @param {import('./Field.js').Field['zones'][number]} zone
    * @param {THREE.Scene|THREE.Group} parent
@@ -162,6 +229,8 @@ export class CardMesh {
     const target = { x, y: zone.mesh.position.y + 0.04, z };
     this.baseY = target.y;
     this.glow.position.set(x, zone.mesh.position.y - 0.01, z);
+    // شارة كبيرة أمام البطاقة كي تبقى واضحة دون حجب الرسم.
+    this.placeStatsOnZone(zone, parent, !faceDown);
 
     if (opts.from && opts.animate !== false) {
       this.mesh.position.copy(opts.from);
@@ -186,6 +255,7 @@ export class CardMesh {
 
   setFaceDown(on) {
     this.faceDown = on;
+    if (this.statPlate) this.statPlate.visible = !on;
     this._applyOrientation(true);
   }
 
@@ -238,5 +308,11 @@ export class CardMesh {
     }
     this.mesh.parent?.remove(this.mesh);
     this.glow.parent?.remove(this.glow);
+    if (this.statPlate) {
+      this.statPlate.parent?.remove(this.statPlate);
+      this.statPlate.geometry.dispose();
+      this.statPlate.material.map?.dispose();
+      this.statPlate.material.dispose();
+    }
   }
 }

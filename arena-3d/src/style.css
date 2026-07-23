@@ -1,11 +1,13 @@
 :root {
-  --bg: #0e1624;
-  --gold: #4ec8e8;
-  --gold-light: #b8e8f8;
-  --parchment: #d8e4f0;
-  --parchment-dim: #7a8ea0;
-  --panel: rgba(14, 24, 40, 0.82);
-  --border: rgba(40, 180, 220, 0.4);
+  --bg: #090e18;
+  --gold: #d4af37;
+  --gold-light: #f5e6a3;
+  --cyan-glow: #4ec8e8;
+  --parchment: #e8f0f8;
+  --parchment-dim: #8fa4b8;
+  --panel: rgba(10, 18, 32, 0.78);
+  --border: rgba(212, 175, 55, 0.35);
+  --border-cyan: rgba(78, 200, 232, 0.4);
 }
 
 * {
@@ -19,7 +21,8 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--parchment);
-  font-family: 'Rajdhani', sans-serif;
+  font-family: 'Cairo', 'Tajawal', 'Rajdhani', sans-serif;
+  user-select: none;
 }
 
 #app {
@@ -158,6 +161,18 @@ body {
   background: rgba(12, 20, 36, 0.9);
   color: var(--parchment);
   box-shadow: none;
+}
+
+.hud-btn.icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: system-ui, sans-serif;
+  font-size: 21px;
+  line-height: 1;
 }
 
 .hud-btn.ghost.danger {
@@ -516,4 +531,3 @@ body {
     height: 144px;
   }
 }
-

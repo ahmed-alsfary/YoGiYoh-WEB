@@ -1,18 +1,18 @@
 /**
- * Performance knobs — lower = less RAM / GPU.
- * Set LOW=true for weak devices.
+ * Performance knobs — High Quality default for realistic 3D Duel Arena.
  */
 export const PERF = {
-  LOW: true,
-  maxPixelRatio: 1.25,
-  antialias: false,
-  shadows: false,
-  shadowMapSize: 512,
-  livingFx: false,
-  tileCols: 4,
-  tileRows: 3,
-  pebbles: 6,
-  pillars: 4,
-  textureSize: 256,
-  pileCardCap: 4,
+  LOW: false,
+  maxPixelRatio: 2,
+  antialias: true,
+  shadows: true,
+  shadowMapSize: 2048,
+  livingFx: true,
+  tileCols: 6,
+  tileRows: 4,
+  pebbles: 16,
+  pillars: 6,
+  textureSize: 512,
+  pileCardCap: 10,
 };
+

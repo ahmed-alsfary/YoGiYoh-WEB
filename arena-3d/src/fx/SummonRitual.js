@@ -124,6 +124,8 @@ export function playSummonRitual(scene, zone, cardMesh, { faceDown = false } = {
     cardMesh.mesh.position.set(x, -0.4, z);
     cardMesh.mesh.scale.set(0.01, 0.01, 0.01);
     cardMesh.glow.position.set(x, padY - 0.01, z);
+    // بطاقات اللاعب تمرّ من هذا المسار، لذا أضف شارة الإحصاءات هنا أيضاً.
+    cardMesh.placeStatsOnZone(zone, scene, false);
     cardMesh.mesh.visible = false;
     cardMesh._applyOrientation(false);
 
@@ -178,6 +180,7 @@ export function playSummonRitual(scene, zone, cardMesh, { faceDown = false } = {
         at: 1200,
         run: () => {
           cardMesh.mesh.visible = true;
+          if (cardMesh.statPlate) cardMesh.statPlate.visible = !cardMesh.faceDown;
           cardMesh.mesh.position.set(x, 0.1, z);
           cardMesh.mesh.scale.set(0.2, 0.2, 0.2);
           animator.toVec3(cardMesh.mesh.position, { x, y: cardMesh.baseY, z }, 500);

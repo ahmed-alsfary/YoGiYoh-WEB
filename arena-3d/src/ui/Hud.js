@@ -55,9 +55,10 @@ export class Hud {
         <div class="hud-bottom">
           <div class="hint" id="hud-hint">—</div>
           <div class="hud-actions">
-            <button type="button" class="hud-btn ghost" id="btn-draw">سحب</button>
-            <button type="button" class="hud-btn ghost" id="btn-phase">مرحلة تالية</button>
-            <button type="button" class="hud-btn ghost" id="btn-clear">إعادة ضبط</button>
+            <button type="button" class="hud-btn ghost icon-btn" id="btn-draw" aria-label="سحب بطاقة" title="سحب بطاقة">🃏</button>
+            <button type="button" class="hud-btn ghost icon-btn" id="btn-phase" aria-label="المرحلة التالية" title="المرحلة التالية">⏭</button>
+            <button type="button" class="hud-btn ghost icon-btn" id="btn-music" aria-label="إيقاف الموسيقى" title="إيقاف الموسيقى" aria-pressed="true">🔊</button>
+            <button type="button" class="hud-btn ghost icon-btn" id="btn-clear" aria-label="إعادة ضبط" title="إعادة ضبط">↻</button>
           </div>
         </div>
       </div>
@@ -79,6 +80,7 @@ export class Hud {
     bind('#btn-clear', () => handlers.onResetAll());
     bind('#btn-draw', () => handlers.onDraw());
     bind('#btn-phase', () => handlers.onNextPhase());
+    bind('#btn-music', () => handlers.onToggleMusic?.());
     bind('#btn-attack', () => handlers.onAttack?.());
     bind('#btn-pos', () => handlers.onTogglePos());
     bind('#btn-flip', () => handlers.onFlip());
@@ -95,6 +97,16 @@ export class Hud {
     });
 
     this.renderPhases('main1');
+  }
+
+  setMusicPlaying(isPlaying) {
+    const button = this.root.querySelector('#btn-music');
+    if (!button) return;
+    const label = isPlaying ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى';
+    button.textContent = isPlaying ? '🔊' : '🔇';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(isPlaying));
   }
 
   openZoom() {

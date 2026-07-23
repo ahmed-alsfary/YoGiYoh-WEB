@@ -15,7 +15,7 @@ function makeRuneRingTex() {
   c.height = 128;
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, 128, 128);
-  ctx.strokeStyle = 'rgba(80, 220, 255, 0.95)';
+  ctx.strokeStyle = 'rgba(90, 185, 200, 0.9)';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(64, 64, 50, 0, Math.PI * 2);
@@ -30,17 +30,20 @@ function makeRuneRingTex() {
 
 const runeTex = makeRuneRingTex();
 
-/** Shared materials — one instance for all slabs of each kind */
 const slabMat = new THREE.MeshStandardMaterial({
-  color: 0x5a6570,
-  roughness: 0.92,
-  metalness: 0.12,
-  emissive: 0x000000,
-  emissiveIntensity: 0,
+  color: 0x1f242c,
+  roughness: 0.35,
+  metalness: 0.65,
+});
+
+const borderTrimMat = new THREE.MeshStandardMaterial({
+  color: 0xc8a452,
+  roughness: 0.25,
+  metalness: 0.85,
 });
 
 /**
- * 3D stone zones — shared hover FX (no per-zone lights).
+ * 3D stone & metal zones — shared hover FX.
  */
 export class Field {
   constructor(scene) {
@@ -67,15 +70,15 @@ export class Field {
     this._fxRing.rotation.x = -Math.PI / 2;
     this._fxRing.visible = false;
 
-    const pCount = PERF.LOW ? 8 : 12;
+    const pCount = PERF.LOW ? 8 : 16;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(pCount * 3);
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     this._fxParticles = new THREE.Points(
       pGeo,
       new THREE.PointsMaterial({
-        color: 0x80e8ff,
-        size: 0.05,
+        color: 0x78c8d0,
+        size: 0.06,
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -118,29 +121,38 @@ export class Field {
   }
 
   _addZone({ owner, kind, index, x, z }) {
-    const heightJitter = PERF.LOW ? 0 : (Math.random() - 0.5) * 0.03;
-    // ارفع خانات السحر/الفخ قليلاً لتظهر أوضح فوق صف الوحوش
+    const heightJitter = PERF.LOW ? 0 : (Math.random() - 0.5) * 0.02;
     const yBoost = kind === 'spelltrap' ? 0.04 : 0;
+    
+    // Outer Obsidian Base Slab
     const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(ZONE_W + 0.1, 0.08, ZONE_H + 0.1),
+      new THREE.BoxGeometry(ZONE_W + 0.12, 0.07, ZONE_H + 0.12),
       slabMat,
     );
-    slab.position.set(x, 0.24 + heightJitter + yBoost, z);
+    slab.position.set(x, 0.23 + heightJitter + yBoost, z);
     slab.receiveShadow = PERF.shadows;
+    slab.castShadow = PERF.shadows;
+
+    // Metallic Bevel Trim Rim
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(ZONE_W + 0.14, 0.02, ZONE_H + 0.14),
+      borderTrimMat,
+    );
+    trim.position.set(x, 0.255 + heightJitter + yBoost, z);
 
     const mat = new THREE.MeshStandardMaterial({
       map: kind === 'monster' ? this._padTexMonster : this._padTexSpell,
       transparent: true,
-      opacity: 0.95,
-      roughness: 0.85,
-      metalness: 0.08,
+      opacity: 0.96,
+      roughness: 0.25,
+      metalness: 0.15,
       side: THREE.DoubleSide,
       emissive: 0x000000,
       emissiveIntensity: 0,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(ZONE_W, ZONE_H), mat);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, 0.285 + heightJitter + yBoost, z);
+    mesh.position.set(x, 0.27 + heightJitter + yBoost, z);
     mesh.receiveShadow = PERF.shadows;
 
     const zone = {
@@ -149,6 +161,7 @@ export class Field {
       index,
       mesh,
       slab,
+      trim,
       card: null,
       occupied: false,
       heightJitter,
@@ -157,7 +170,7 @@ export class Field {
     mesh.userData = { type: 'zone', zone };
     slab.userData = { type: 'zone', zone };
 
-    this.group.add(slab, mesh);
+    this.group.add(slab, trim, mesh);
     this.zones.push(zone);
   }
 
@@ -173,8 +186,8 @@ export class Field {
     }
     this._hovered = zone || null;
     if (zone) {
-      zone.mesh.material.emissive.setHex(0x28c8e8);
-      zone.mesh.material.emissiveIntensity = 0.45;
+      zone.mesh.material.emissive.setHex(0x3aa8b8);
+      zone.mesh.material.emissiveIntensity = 0.32;
       const y = zone.mesh.position.y + 0.02;
       this._fxRing.position.set(zone.mesh.position.x, y, zone.mesh.position.z);
       this._fxParticles.position.set(zone.mesh.position.x, y, zone.mesh.position.z);

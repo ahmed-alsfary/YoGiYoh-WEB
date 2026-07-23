@@ -19,15 +19,15 @@ export class MoodLights {
 
     this.presets = {
       forest: {
-        ambient: 0x90a8c0,
-        ambientInt: 0.85,
-        key: 0xe8f2ff,
-        keyInt: 1.35,
-        accent: 0x50d8f8,
-        accentInt: 1.15,
-        fog: 0x152030,
-        bg: 0x121c2c,
-        exposure: 1.15,
+        ambient: 0xd4e2e8,
+        ambientInt: 0.95,
+        key: 0xfff0d4,
+        keyInt: 1.85,
+        accent: 0x68b8c4,
+        accentInt: 0.32,
+        fog: 0xb0c8d4,
+        bg: 0xa0bdd0,
+        exposure: 1.18,
       },
       attack: {
         ambient: 0x90a0b0,

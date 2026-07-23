@@ -12,21 +12,46 @@ import { animator } from './anim.js';
 import { playSummonRitual } from './fx/SummonRitual.js';
 import { playAttackFx } from './fx/AttackFx.js';
 import { MoodLights } from './fx/MoodLights.js';
+import { sfx } from './audio/Sfx.js';
 
 const canvas = document.getElementById('arena-canvas');
 const hudRoot = document.getElementById('hud');
+const bgm = document.getElementById('bgm');
+
+// يبدأ تلقائياً في المتصفحات التي تسمح بذلك. إذا منع المتصفح الصوت التلقائي،
+// يعاد تشغيله عند أول تفاعل من اللاعب.
+function startBackgroundMusic() {
+  if (!bgm || !bgm.paused) return;
+  bgm.volume = 0.35;
+  bgm.play().catch(() => {});
+}
+
+function toggleBackgroundMusic() {
+  if (!bgm) return;
+  if (bgm.paused) {
+    bgm.play().catch(() => {});
+  } else {
+    bgm.pause();
+  }
+}
+
+startBackgroundMusic();
+document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
+document.addEventListener('keydown', startBackgroundMusic, { once: true });
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: PERF.antialias,
-  powerPreference: 'low-power',
+  powerPreference: 'high-performance',
   stencil: false,
   depth: true,
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PERF.maxPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = PERF.shadows;
-if (PERF.shadows) renderer.shadowMap.type = THREE.BasicShadowMap;
+if (PERF.shadows) {
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+}
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -92,6 +117,7 @@ const hud = new Hud(hudRoot, {
   onSelectHand: selectHandByUid,
   onTogglePos: () => {
     if (selectedFieldCard) {
+      sfx.position();
       selectedFieldCard.togglePosition();
       refreshSelectionUi();
       mood.setMode('attack', 0.6);
@@ -102,6 +128,7 @@ const hud = new Hud(hudRoot, {
   },
   onFlip: () => {
     if (selectedFieldCard) {
+      sfx.flip();
       selectedFieldCard.setFaceDown(!selectedFieldCard.faceDown);
       refreshSelectionUi();
     }
@@ -110,11 +137,16 @@ const hud = new Hud(hudRoot, {
     if (selectedFieldCard) sendFieldCardToGrave(selectedFieldCard);
   },
   onAttack: beginAttackAim,
+  onToggleMusic: toggleBackgroundMusic,
   onLpChange: (player, opponent) => {
     playerPiles.setLP(player);
     opponentPiles.setLP(opponent);
   },
 });
+
+bgm?.addEventListener('play', () => hud.setMusicPlaying(true));
+bgm?.addEventListener('pause', () => hud.setMusicPlaying(false));
+hud.setMusicPlaying(!!bgm && !bgm.paused);
 
 hud.setLP(lp.player, lp.opponent);
 
@@ -266,9 +298,11 @@ async function resolveAttack(attacker, defender) {
   if (busy) return;
   attackAiming = false;
   busy = true;
+  sfx.attack();
 
   // Flip face-down defender first
   if (defender.faceDown) {
+    sfx.flip();
     defender.setFaceDown(false);
     hud.setHint(`قلب «<strong>${defender.data.name}</strong>»!`);
     await wait(380);
@@ -381,6 +415,7 @@ async function buryCard(card) {
     card.zone = null;
   }
   card.dispose();
+  sfx.grave();
   if (owner === 'player') {
     kit.grave.push(data);
     syncPileVisuals();
@@ -462,6 +497,7 @@ function drawCard(fromButton = false) {
     return;
   }
   busy = true;
+  sfx.draw();
   const data = kit.deck.pop();
   syncPileVisuals();
 
@@ -537,6 +573,7 @@ async function placeHandOnZone(zone) {
   refreshHandUi();
 
   const isSpell = data.type === 'spell' || data.type === 'trap';
+  sfx.summon();
   if (isSpell) mood.setMode('spell', 0.5);
   else mood.setMode('attack', 0.4);
 
@@ -564,6 +601,7 @@ async function summonFromExtra(zone) {
   busy = true;
   const data = kit.extra.pop();
   syncPileVisuals();
+  sfx.summon();
   mood.setMode('spell', 0.4);
   const mesh = new CardMesh(data);
   await playSummonRitual(cardsRoot, zone, mesh, { faceDown: false });
@@ -579,6 +617,7 @@ async function summonFromExtra(zone) {
 async function sendFieldCardToGrave(card) {
   if (busy) return;
   busy = true;
+  sfx.grave();
   const data = card.data;
   const i = fieldCards.indexOf(card);
   if (i >= 0) fieldCards.splice(i, 1);
@@ -602,6 +641,7 @@ function nextPhase() {
   phase = PHASES[(idx + 1) % PHASES.length];
   hud.renderPhases(phase);
   attackAiming = false;
+  sfx.phase();
 
   if (phase === 'draw') drawCard(false);
   if (phase === 'battle') {
