@@ -13,6 +13,7 @@ import { playSummonRitual } from './fx/SummonRitual.js';
 import { playAttackFx } from './fx/AttackFx.js';
 import { MoodLights } from './fx/MoodLights.js';
 import { sfx } from './audio/Sfx.js';
+import { cardImg, cardBackUrl } from './assetUrl.js';
 
 const canvas = document.getElementById('arena-canvas');
 const hudRoot = document.getElementById('hud');
@@ -187,7 +188,7 @@ function refreshSelectionUi() {
         {
           name: 'بطاقة مقلوبة',
           type: selectedFieldCard.data.type,
-          img: '/cards/card-back.jpg',
+          img: cardBackUrl(),
         },
         null,
       );
@@ -690,9 +691,9 @@ function resetAll() {
 
   const ozSlots = [1, 2, 3];
   const oppSeeds = [
-    { id: 23771716, name: '7 ملون سمك', img: '/cards/23771716.png', type: 'monster', atk: 1800, def: 800, level: 4 },
-    { id: 11714098, name: 'السلحفاة البيضاء', img: '/cards/11714098.png', type: 'monster', atk: 1250, def: 2100, level: 5 },
-    { id: 83994646, name: 'دعسوقة الموت', img: '/cards/83994646.png', type: 'monster', atk: 800, def: 1200, level: 3 },
+    { id: 23771716, name: '7 ملون سمك', img: cardImg(23771716), type: 'monster', atk: 1800, def: 800, level: 4 },
+    { id: 11714098, name: 'السلحفاة البيضاء', img: cardImg(11714098), type: 'monster', atk: 1250, def: 2100, level: 5 },
+    { id: 83994646, name: 'دعسوقة الموت', img: cardImg(83994646), type: 'monster', atk: 800, def: 1200, level: 3 },
   ];
   ozSlots.forEach((slot, i) => {
     const oz = field.getZone('opponent', 'monster', slot);
@@ -713,7 +714,7 @@ function resetAll() {
     const s = new CardMesh({
       id: 80181649,
       name: 'حالة لـ K9',
-      img: '/cards/80181649.png',
+      img: cardImg(80181649),
       type: 'spell',
       uid: 'oppSpell1',
     });

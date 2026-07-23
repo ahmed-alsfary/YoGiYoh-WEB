@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ZONE_W, ZONE_H } from './Field.js';
 import { animator } from '../anim.js';
 import { PERF } from '../perf.js';
+import { cardBackUrl } from '../assetUrl.js';
 
 export const CARD_W = ZONE_W * 0.92;
 export const CARD_H = ZONE_H * 0.92;
@@ -87,8 +88,8 @@ function makeStatsTexture(atk, def) {
   return texture;
 }
 
-/** Official-style card back art */
-export const CARD_BACK_URL = '/cards/card-back.jpg';
+/** Official-style card back art (public/cards) */
+export const CARD_BACK_URL = cardBackUrl();
 export const sharedBackTexture = loadTexture(CARD_BACK_URL);
 
 /**
