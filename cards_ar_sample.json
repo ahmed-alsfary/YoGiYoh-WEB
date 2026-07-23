@@ -1,0 +1,123 @@
+[
+  {
+    "id": 80181649,
+    "name": "\"حالة لـ K9\"",
+    "type": "بطاقة سحر",
+    "humanReadableCardType": "سحر مستمر",
+    "frameType": "سحر",
+    "desc": "عند تفعيل هذه البطاقة: يمكنك إضافة وحش \"K9\" واحد من مجموعتك إلى يدك. تكتسب الوحوش \"K9\" التي تتحكم فيها 900 هجوم أثناء أي دور يقوم فيه خصمك بتنشيط وحش تأثير في اليد أو المقبرة. إذا كان هذه البطاقة في منطقة السحر والفخ هو دُمّر بتأثير بطاقة: يمكنك ضبط 1 \"K9\" سحر سريع اللعب من مجموعتك أو المقبرة. يمكنك استخدام هذا تأثير من \"\"حالة لـ K9\"\" مرة واحدة في الدور. يمكنك تفعيل 1 \"\"حافظة لـ K9\"\" لكل دورة.",
+    "race": "مستمر",
+    "archetype": "ك9",
+    "ygoprodeck_url": "https://ygoprodeck.com/card/a-case-for-k9-14990",
+    "card_sets": [
+      {
+        "set_name": "صيادو العدالة",
+        "set_code": "JUSH-EN040",
+        "set_rarity": "نادر ضوء النجوم",
+        "set_rarity_code": "(StR)",
+        "set_price": "0"
+      },
+      {
+        "set_name": "صيادو العدالة",
+        "set_code": "JUSH-EN040",
+        "set_rarity": "نادر جداً",
+        "set_rarity_code": "(SR)",
+        "set_price": "0"
+      }
+    ],
+    "banlist_info": {
+      "ban_tcg": "محدود"
+    },
+    "card_images": [
+      {
+        "id": 80181649,
+        "image_url": "https://images.ygoprodeck.com/images/cards/80181649.jpg",
+        "image_url_small": "https://images.ygoprodeck.com/images/cards_small/80181649.jpg",
+        "image_url_cropped": "https://images.ygoprodeck.com/images/cards_cropped/80181649.jpg"
+      }
+    ],
+    "card_prices": [
+      {
+        "cardmarket_price": "0.22",
+        "tcgplayer_price": "0.19",
+        "ebay_price": "0.00",
+        "amazon_price": "0.00",
+        "coolstuffinc_price": "0.00"
+      }
+    ]
+  },
+  {
+    "id": 34541863,
+    "name": "جهاز تربية الخلايا \"أ\".",
+    "type": "بطاقة سحر",
+    "humanReadableCardType": "سحر مستمر",
+    "frameType": "سحر",
+    "desc": "خلال كل مرحلة من مراحل الاستعداد، ضع 1 A-مضاد على 1 مكشوف وحش يتحكم فيه خصمك.",
+    "race": "مستمر",
+    "archetype": "كائن فضائي",
+    "ygoprodeck_url": "https://ygoprodeck.com/card/a-cell-breeding-device-9766",
+    "card_sets": [
+      {
+        "set_name": "قوة الكسارة",
+        "set_code": "FOTB-EN043",
+        "set_rarity": "شائع",
+        "set_rarity_code": "(C)",
+        "set_price": "0"
+      }
+    ],
+    "card_images": [
+      {
+        "id": 34541863,
+        "image_url": "https://images.ygoprodeck.com/images/cards/34541863.jpg",
+        "image_url_small": "https://images.ygoprodeck.com/images/cards_small/34541863.jpg",
+        "image_url_cropped": "https://images.ygoprodeck.com/images/cards_cropped/34541863.jpg"
+      }
+    ],
+    "card_prices": [
+      {
+        "cardmarket_price": "0.19",
+        "tcgplayer_price": "0.21",
+        "ebay_price": "0.99",
+        "amazon_price": "24.45",
+        "coolstuffinc_price": "0.25"
+      }
+    ]
+  },
+  {
+    "id": 64163367,
+    "name": "حاضنة الخلية \"أ\".",
+    "type": "بطاقة سحر",
+    "humanReadableCardType": "سحر مستمر",
+    "frameType": "سحر",
+    "desc": "في كل مرة تتم إزالة A-مضاد(s) من اللعب بواسطة بطاقة تأثير، ضع 1 A-مضاد على هذه البطاقة. عندما يتم تدمير هذه البطاقة، قم بتوزيع عدادات A على هذه البطاقة بين وحوش مكشوف.",
+    "race": "مستمر",
+    "archetype": "كائن فضائي",
+    "ygoprodeck_url": "https://ygoprodeck.com/card/a-cell-incubator-8856",
+    "card_sets": [
+      {
+        "set_name": "اعتداء المصارع",
+        "set_code": "GLAS-EN062",
+        "set_rarity": "شائع",
+        "set_rarity_code": "(C)",
+        "set_price": "0"
+      }
+    ],
+    "card_images": [
+      {
+        "id": 64163367,
+        "image_url": "https://images.ygoprodeck.com/images/cards/64163367.jpg",
+        "image_url_small": "https://images.ygoprodeck.com/images/cards_small/64163367.jpg",
+        "image_url_cropped": "https://images.ygoprodeck.com/images/cards_cropped/64163367.jpg"
+      }
+    ],
+    "card_prices": [
+      {
+        "cardmarket_price": "0.13",
+        "tcgplayer_price": "0.25",
+        "ebay_price": "1.25",
+        "amazon_price": "0.50",
+        "coolstuffinc_price": "0.25"
+      }
+    ]
+  }
+]

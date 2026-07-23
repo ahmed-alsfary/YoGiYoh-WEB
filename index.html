@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بطاقات يوغي أوه — عربي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1016;
+      --surface: #161d27;
+      --text: #e8eef4;
+      --muted: #8b9aab;
+      --accent: #d4af37;
+      --line: #2a3542;
+      --frame: url("card-frame-link.jpg");
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, #1a2740 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 1.25rem;
+    }
+
+    .bar {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .meta { color: var(--muted); font-size: 0.85rem; }
+
+    input[type="search"] {
+      width: min(320px, 100%);
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    input[type="search"]:focus { border-color: var(--accent); }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .status {
+      color: var(--muted);
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    .status.error { color: #e07070; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      justify-items: center;
+    }
+
+    /* ===== Yu-Gi-Oh framed card ===== */
+    .ygo-card {
+      --w: 260px;
+      position: relative;
+      width: var(--w);
+      aspect-ratio: 590 / 860;
+      direction: ltr;
+      cursor: pointer;
+      background: var(--frame) center / 100% 100% no-repeat;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+      transition: transform 0.18s ease;
+    }
+
+    .ygo-card:hover { transform: translateY(-4px) scale(1.015); }
+
+    .ygo-card.large {
+      --w: min(420px, 92vw);
+    }
+
+    /* Measured from card-frame-link.jpg (590×860) */
+    .ygo-name {
+      position: absolute;
+      top: 3.6%;
+      left: 7.5%;
+      width: 70%;
+      height: 6.2%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start; /* RTL → يبدأ من يمين شريط الاسم */
+      padding: 0 0.4em;
+      font-family: "Noto Naskh Arabic", "IBM Plex Sans Arabic", serif;
+      font-weight: 700;
+      font-size: clamp(0.62rem, 4.2cqi, 1.05rem);
+      color: #f4f1e8;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: rtl;
+      line-height: 1;
+      z-index: 3;
+    }
+
+    .ygo-attr {
+      position: absolute;
+      top: 3.4%;
+      right: 5.5%;
+      width: 10.8%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.42em;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+      background: #444;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .ygo-attr.is-empty {
+      display: none;
+    }
+
+    .ygo-attr img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ygo-attr[data-attr="DARK"], .ygo-attr[data-attr="ظلام"] { background: #4a1f6b; }
+    .ygo-attr[data-attr="LIGHT"], .ygo-attr[data-attr="نور"] { background: #c9a84a; color: #1a1200; text-shadow: none; }
+    .ygo-attr[data-attr="EARTH"], .ygo-attr[data-attr="أرض"] { background: #7a5a28; }
+    .ygo-attr[data-attr="WATER"], .ygo-attr[data-attr="ماء"] { background: #1f5f9a; }
+    .ygo-attr[data-attr="FIRE"], .ygo-attr[data-attr="نار"] { background: #b33a2a; }
+    .ygo-attr[data-attr="WIND"], .ygo-attr[data-attr="ريح"] { background: #2f8a4e; }
+    .ygo-attr[data-attr="DIVINE"], .ygo-attr[data-attr="إلهي"] { background: #b8860b; }
+
+    .ygo-art-wrap {
+      position: absolute;
+      top: 18.5%;
+      left: 12.2%;
+      width: 75.6%;
+      height: 51.9%;
+      background: #dfe3ea;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ygo-art-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Link arrows around artwork */
+    .ygo-arrows {
+      position: absolute;
+      top: 18.5%;
+      left: 12.2%;
+      width: 75.6%;
+      height: 51.9%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .arrow {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0.22;
+      filter: drop-shadow(0 0 1px #000);
+    }
+
+    .arrow.on {
+      opacity: 1;
+      border-bottom-color: #f0c94a !important;
+      border-top-color: #f0c94a !important;
+      border-left-color: #f0c94a !important;
+      border-right-color: #f0c94a !important;
+    }
+
+    .arrow.top {
+      top: -1.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 0.55em solid transparent;
+      border-right: 0.55em solid transparent;
+      border-bottom: 0.7em solid #2a2a2a;
+    }
+
+    .arrow.bottom {
+      bottom: -1.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 0.55em solid transparent;
+      border-right: 0.55em solid transparent;
+      border-top: 0.7em solid #2a2a2a;
+    }
+
+    .arrow.left {
+      left: -1.5%;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 0.55em solid transparent;
+      border-bottom: 0.55em solid transparent;
+      border-right: 0.7em solid #2a2a2a;
+    }
+
+    .arrow.right {
+      right: -1.5%;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 0.55em solid transparent;
+      border-bottom: 0.55em solid transparent;
+      border-left: 0.7em solid #2a2a2a;
+    }
+
+    .arrow.top-left {
+      top: 1%;
+      left: 1%;
+      transform: rotate(-45deg);
+      border-left: 0.45em solid transparent;
+      border-right: 0.45em solid transparent;
+      border-bottom: 0.6em solid #2a2a2a;
+    }
+
+    .arrow.top-right {
+      top: 1%;
+      right: 1%;
+      transform: rotate(45deg);
+      border-left: 0.45em solid transparent;
+      border-right: 0.45em solid transparent;
+      border-bottom: 0.6em solid #2a2a2a;
+    }
+
+    .arrow.bottom-left {
+      bottom: 1%;
+      left: 1%;
+      transform: rotate(-135deg);
+      border-left: 0.45em solid transparent;
+      border-right: 0.45em solid transparent;
+      border-bottom: 0.6em solid #2a2a2a;
+    }
+
+    .arrow.bottom-right {
+      bottom: 1%;
+      right: 1%;
+      transform: rotate(135deg);
+      border-left: 0.45em solid transparent;
+      border-right: 0.45em solid transparent;
+      border-bottom: 0.6em solid #2a2a2a;
+    }
+
+    .ygo-text {
+      position: absolute;
+      top: 75.3%;
+      left: 7.8%;
+      width: 84.4%;
+      height: 17.8%;
+      padding: 1.4% 2.4% 0.8%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15em;
+      color: #1a1a1a;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .ygo-type {
+      margin: 0;
+      flex: 0 0 auto;
+      font-size: clamp(0.5rem, 2.8cqi, 0.78rem);
+      font-weight: 700;
+      direction: rtl;
+      text-align: right;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ygo-desc {
+      margin: 0;
+      flex: 1 1 auto;
+      min-height: 0;
+      font-size: clamp(0.4rem, 2.15cqi, 0.68rem);
+      line-height: 1.3;
+      direction: rtl;
+      text-align: right;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+    }
+
+    .ygo-card.large .ygo-desc {
+      -webkit-line-clamp: 8;
+      font-size: clamp(0.52rem, 2.3cqi, 0.8rem);
+    }
+
+    .ygo-stats {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65em;
+      flex: 0 0 auto;
+      font-size: clamp(0.48rem, 2.5cqi, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border-top: 1px solid rgba(0, 0, 0, 0.25);
+      padding-top: 0.15em;
+      margin-top: 0.1em;
+      direction: ltr;
+    }
+
+    .ygo-id {
+      position: absolute;
+      bottom: 2%;
+      left: 8%;
+      font-size: clamp(0.35rem, 1.8cqi, 0.5rem);
+      color: rgba(240, 245, 255, 0.85);
+      letter-spacing: 0.04em;
+      font-family: ui-monospace, monospace;
+      z-index: 3;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+      padding: 0;
+      max-width: none;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+
+    .modal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.5rem;
+    }
+
+    .close {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .close:hover { border-color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .ygo-card { --w: min(280px, 86vw); }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div>
+        <h1>بطاقات يوغي أوه</h1>
+        <div class="meta" id="count">جاري التحميل…</div>
+      </div>
+      <input id="search" type="search" placeholder="ابحث بالاسم أو النوع أو الوصف…" disabled />
+    </div>
+  </header>
+
+  <main>
+    <div id="status" class="status">تحميل cards_ar.json…</div>
+    <div id="grid" class="grid" hidden></div>
+  </main>
+
+  <dialog id="detail">
+    <div class="modal">
+      <div id="d-card"></div>
+      <button class="close" id="d-close" type="button">إغلاق</button>
+    </div>
+  </dialog>
+
+  <script>
+    const ATTR_EN = {
+      ظلام: "DARK",
+      نور: "LIGHT",
+      أرض: "EARTH",
+      ماء: "WATER",
+      نار: "FIRE",
+      ريح: "WIND",
+      إلهي: "DIVINE",
+      DARK: "DARK",
+      LIGHT: "LIGHT",
+      EARTH: "EARTH",
+      WATER: "WATER",
+      FIRE: "FIRE",
+      WIND: "WIND",
+      DIVINE: "DIVINE",
+    };
+
+    const MARKER_CLASS = {
+      Top: "top",
+      Bottom: "bottom",
+      Left: "left",
+      Right: "right",
+      "Top-Left": "top-left",
+      "Top-Right": "top-right",
+      "Bottom-Left": "bottom-left",
+      "Bottom-Right": "bottom-right",
+      أعلى: "top",
+      أسفل: "bottom",
+      يسار: "left",
+      يمين: "right",
+      "أعلى-يسار": "top-left",
+      "أعلى-يمين": "top-right",
+      "أسفل-يسار": "bottom-left",
+      "أسفل-يمين": "bottom-right",
+    };
+
+    const esc = (s) =>
+      String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+
+    function attrIcon(attr) {
+      const key = ATTR_EN[attr] || attr;
+      if (!key) return "";
+      return `https://images.ygoprodeck.com/images/cards/icons/attribute/${encodeURIComponent(key)}.png`;
+    }
+
+    function typeLine(card) {
+      if (Array.isArray(card.typeline) && card.typeline.length) {
+        return `[${card.typeline.filter(Boolean).join(" / ")}]`;
+      }
+      const parts = [card.race, card.humanReadableCardType || card.type].filter(Boolean);
+      return parts.length ? `[${parts.join(" / ")}]` : "";
+    }
+
+    function statsLine(card) {
+      const bits = [];
+      if (card.atk != null) bits.push(`ATK / ${card.atk}`);
+      if (card.linkval != null) bits.push(`LINK-${card.linkval}`);
+      else if (card.def != null) bits.push(`DEF / ${card.def}`);
+      return bits.join(" &nbsp; ");
+    }
+
+    function arrowsHtml(card) {
+      const active = new Set(
+        (card.linkmarkers || [])
+          .map((m) => MARKER_CLASS[m])
+          .filter(Boolean)
+      );
+      const all = [
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right",
+      ];
+      return `
+        <div class="ygo-arrows" aria-hidden="true">
+          ${all
+            .map(
+              (cls) =>
+                `<span class="arrow ${cls}${active.has(cls) ? " on" : ""}"></span>`
+            )
+            .join("")}
+        </div>`;
+    }
+
+    function cardHtml(card, large = false) {
+      const art =
+        card.card_images?.[0]?.image_url_cropped ||
+        card.card_images?.[0]?.image_url_small ||
+        card.card_images?.[0]?.image_url ||
+        "";
+      const attr = card.attribute || "";
+      const icon = attrIcon(attr);
+      const hasAttr = Boolean(attr && icon);
+
+      return `
+        <div class="ygo-card${large ? " large" : ""}" style="container-type: size">
+          <div class="ygo-name" title="${esc(card.name)}">${esc(card.name)}</div>
+          <div class="ygo-attr${hasAttr ? "" : " is-empty"}" data-attr="${esc(attr)}" title="${esc(attr)}">
+            ${hasAttr ? `<img src="${esc(icon)}" alt="${esc(attr)}" />` : ""}
+          </div>
+          <div class="ygo-art-wrap">
+            <img src="${esc(art)}" alt="${esc(card.name)}" loading="lazy" />
+          </div>
+          ${arrowsHtml(card)}
+          <div class="ygo-text">
+            <p class="ygo-type">${esc(typeLine(card))}</p>
+            <p class="ygo-desc">${esc(card.desc)}</p>
+            <div class="ygo-stats">${statsLine(card)}</div>
+          </div>
+          <div class="ygo-id">${esc(card.id)}</div>
+        </div>`;
+    }
+
+    let cards = [];
+
+    function render(list) {
+      const grid = document.getElementById("grid");
+      const count = document.getElementById("count");
+      count.textContent = `${list.length} بطاقة`;
+
+      grid.innerHTML = list
+        .map(
+          (card, i) =>
+            `<div data-i="${i}" role="button" tabindex="0">${cardHtml(card)}</div>`
+        )
+        .join("");
+
+      grid.hidden = list.length === 0;
+      document.getElementById("status").hidden = list.length > 0;
+      if (list.length === 0) {
+        document.getElementById("status").textContent = "لا توجد نتائج.";
+        document.getElementById("status").hidden = false;
+      }
+
+      grid.querySelectorAll("[data-i]").forEach((el) => {
+        const open = () => showDetail(list[Number(el.dataset.i)]);
+        el.addEventListener("click", open);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function showDetail(card) {
+      document.getElementById("d-card").innerHTML = cardHtml(card, true);
+      document.getElementById("detail").showModal();
+    }
+
+    async function init() {
+      const status = document.getElementById("status");
+      try {
+        const res = await fetch("cards_ar.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cards = await res.json();
+        document.getElementById("search").disabled = false;
+        status.hidden = true;
+        render(cards);
+      } catch (err) {
+        status.classList.add("error");
+        status.innerHTML =
+          "تعذّر تحميل البيانات. شغّل من مجلد المشروع:<br>" +
+          "<code style='color:#d4af37'>python3 -m http.server 8080</code><br>" +
+          "ثم افتح <code>http://localhost:8080/index.html</code><br>" +
+          `<small>${esc(err.message)}</small>`;
+      }
+    }
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        render(cards);
+        return;
+      }
+      render(
+        cards.filter((c) =>
+          [c.name, c.type, c.humanReadableCardType, c.desc, c.archetype, c.race]
+            .filter(Boolean)
+            .some((v) => String(v).toLowerCase().includes(q))
+        )
+      );
+    });
+
+    document.getElementById("d-close").addEventListener("click", () => {
+      document.getElementById("detail").close();
+    });
+
+    init();
+  </script>
+</body>
+</html>

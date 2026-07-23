@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساحة المبارزة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#080b14;
+    --bg-field:#0f1c33;
+    --zone-empty:#152a4a;
+    --zone-border:#2c4a78;
+    --zone-valid:#c9973a;
+    --gold:#c9973a;
+    --gold-light:#f0d18a;
+    --parchment:#e9e4d3;
+    --parchment-dim:#a9a48f;
+    --danger:#c23b3b;
+    --danger-light:#ff6b6b;
+    --spell-purple:#7c5cbf;
+    --trap-rose:#b84a6a;
+    --extra-teal:#3a9a8c;
+    --shadow:0 6px 18px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:radial-gradient(ellipse at 50% -10%, #16243f 0%, var(--bg-deep) 60%);
+    color:var(--parchment);
+    font-family:'Rajdhani',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Cinzel',serif;margin:0;}
+  .app{min-height:100%;display:flex;flex-direction:column;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 26px;border-bottom:1px solid rgba(201,151,58,.25);
+    background:linear-gradient(180deg, rgba(20,32,56,.9), rgba(20,32,56,.4));
+  }
+  .topbar h1{font-size:22px;letter-spacing:2px;color:var(--gold-light);
+    text-shadow:0 0 18px rgba(201,151,58,.35);}
+  .topbar .sub{font-size:12px;color:var(--parchment-dim);letter-spacing:1px;margin-top:2px;}
+  #restartBtn{
+    background:transparent;border:1px solid var(--zone-border);color:var(--parchment-dim);
+    padding:8px 16px;border-radius:6px;cursor:pointer;font-family:'Rajdhani',sans-serif;
+    font-size:13px;letter-spacing:.5px;transition:.2s;
+  }
+  #restartBtn:hover{border-color:var(--gold);color:var(--gold-light);}
+
+  .arena-wrap{display:flex;flex:1;gap:16px;padding:16px 20px;}
+  .duel-arena{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;}
+
+  .side-info{
+    display:flex;align-items:center;gap:12px;
+    background:linear-gradient(180deg, rgba(21,42,74,.55), rgba(21,42,74,.15));
+    border:1px solid rgba(44,74,120,.6);border-radius:10px;padding:10px 16px;
+  }
+  .side-info .name{font-family:'Cinzel',serif;font-size:15px;color:var(--gold-light);min-width:100px;}
+  .lp-block{flex:1;display:flex;flex-direction:column;gap:4px;min-width:140px;}
+  .lp-numbers{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:15px;}
+  .lp-bar-track{height:8px;border-radius:4px;background:#1c1c1c;overflow:hidden;border:1px solid #000;}
+  .lp-bar-fill{height:100%;background:linear-gradient(90deg,var(--danger),var(--gold));transition:width .5s ease;}
+  .pile-stat{
+    display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--parchment-dim);
+    min-width:48px;padding:4px 6px;border-radius:6px;border:1px solid transparent;
+  }
+  .pile-stat b{font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--parchment);}
+  .pile-stat.clickable{cursor:pointer;border-color:rgba(58,154,140,.5);background:rgba(58,154,140,.12);}
+  .pile-stat.clickable:hover,.pile-stat.clickable.on{
+    border-color:var(--extra-teal);box-shadow:0 0 12px rgba(58,154,140,.4);color:var(--gold-light);
+  }
+
+  .row.monster-row,.row.st-row{
+    display:grid;gap:8px;padding:8px;background:rgba(255,255,255,.02);border-radius:10px;
+  }
+  .row.monster-row{grid-template-columns:repeat(5,1fr);}
+  .row.st-row{grid-template-columns:repeat(3,minmax(0,1fr));max-width:55%;margin-inline:auto;}
+  .zone{
+    aspect-ratio:3/4;border-radius:8px;border:2px dashed var(--zone-border);
+    background:var(--zone-empty);display:flex;align-items:center;justify-content:center;
+    position:relative;transition:.18s;min-height:0;
+  }
+  .st-row .zone{aspect-ratio:3/4;max-height:92px;}
+  .zone.valid-target{border-color:var(--zone-valid);box-shadow:0 0 14px rgba(201,151,58,.55);cursor:pointer;}
+  .zone.valid-target::after{
+    content:'';position:absolute;inset:5px;border-radius:6px;border:2px solid var(--gold-light);
+    animation:pulse 1.1s infinite;pointer-events:none;
+  }
+  .zone.tribute-pick{border-color:var(--danger-light);box-shadow:0 0 12px rgba(255,107,107,.45);cursor:pointer;}
+  .zone.material-pick{border-color:var(--extra-teal);box-shadow:0 0 12px rgba(58,154,140,.45);cursor:pointer;}
+  @keyframes pulse{0%{opacity:.25;}50%{opacity:.85;}100%{opacity:.25;}}
+  .zone-label{position:absolute;bottom:3px;font-size:9px;color:rgba(255,255,255,.25);letter-spacing:1px;}
+
+  .mcard{
+    width:100%;height:100%;border-radius:7px;padding:4px;display:flex;flex-direction:column;
+    justify-content:space-between;cursor:default;position:relative;border:2px solid var(--zone-border);
+    background:linear-gradient(160deg,#1c3358,#0e1c33 65%);box-shadow:var(--shadow);transition:.15s;
+    overflow:hidden;
+  }
+  .mcard.has-art{padding:0;background:#0a1220;}
+  .mcard.has-art .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .mcard.has-art .overlay{
+    position:absolute;inset:auto 0 0 0;padding:4px 5px;
+    background:linear-gradient(transparent, rgba(0,0,0,.88));
+  }
+  .mcard.selectable{cursor:pointer;border-color:var(--gold);}
+  .mcard.selectable:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(201,151,58,.35);}
+  .mcard.selected-attacker{border-color:var(--danger-light);box-shadow:0 0 16px rgba(255,107,107,.6);}
+  .mcard.picked{outline:2px solid var(--danger-light);outline-offset:1px;}
+  .mcard.def-pos{transform:rotate(90deg);}
+  .mcard.def-pos.has-art .overlay{transform:rotate(-90deg);transform-origin:center;}
+  .mcard .mname{font-size:10px;font-weight:700;line-height:1.15;color:var(--gold-light);text-align:center;}
+  .mcard .mstars{font-size:8px;color:var(--gold);text-align:center;letter-spacing:1px;}
+  .mcard .mstats{font-family:'Share Tech Mono',monospace;font-size:9px;display:flex;justify-content:space-between;color:var(--parchment);}
+  .mcard .postag{position:absolute;top:3px;left:3px;font-size:8px;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:4px;color:var(--parchment-dim);z-index:2;}
+  .mcard .efftag{position:absolute;top:3px;right:3px;font-size:7px;background:rgba(201,151,58,.35);padding:1px 4px;border-radius:4px;color:var(--gold-light);z-index:2;}
+  .facedown{
+    width:100%;height:100%;border-radius:7px;border:2px solid #4a3568;
+    background:
+      repeating-linear-gradient(45deg, #2a1a40 0 8px, #1a1028 8px 16px),
+      linear-gradient(160deg,#3a2a55,#1a1028);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:rgba(240,209,138,.7);font-family:'Cinzel',serif;letter-spacing:1px;
+  }
+  .facedown.trap{border-color:var(--trap-rose);}
+
+  .mid-divider{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:8px 18px;background:linear-gradient(90deg, rgba(201,151,58,.08), rgba(201,151,58,.18), rgba(201,151,58,.08));
+    border-top:1px solid rgba(201,151,58,.3);border-bottom:1px solid rgba(201,151,58,.3);
+  }
+  .phase-track{display:flex;gap:6px;flex-wrap:wrap;}
+  .phase-dot{
+    font-size:11px;padding:5px 10px;border-radius:14px;border:1px solid var(--zone-border);
+    color:var(--parchment-dim);letter-spacing:.5px;transition:.2s;
+  }
+  .phase-dot.active{background:var(--gold);color:#12213d;border-color:var(--gold);font-weight:700;}
+  .turn-indicator{font-size:13px;color:var(--gold-light);font-family:'Cinzel',serif;letter-spacing:1px;}
+  #nextPhaseBtn{
+    background:linear-gradient(160deg,var(--gold-light),var(--gold));border:none;color:#1a1204;
+    font-family:'Cinzel',serif;font-weight:700;font-size:13px;padding:10px 22px;
+    border-radius:24px;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 14px rgba(201,151,58,.4);transition:.15s;
+  }
+  #nextPhaseBtn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+  #nextPhaseBtn:not(:disabled):hover{transform:translateY(-2px);}
+
+  .duel-log{
+    width:270px;flex-shrink:0;background:rgba(10,16,28,.75);border:1px solid rgba(44,74,120,.6);
+    border-radius:10px;display:flex;flex-direction:column;padding:12px 14px;max-height:calc(100vh - 40px);
+  }
+  .duel-log h3{font-size:13px;color:var(--gold-light);letter-spacing:1px;margin-bottom:8px;flex-shrink:0;}
+  #logList{list-style:none;margin:0;padding:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12.5px;}
+  #logList li{padding:6px 9px;background:rgba(255,255,255,.03);border-radius:6px;border-right:2px solid var(--zone-border);line-height:1.4;}
+  #logList li.dmg{border-right-color:var(--danger);}
+  #logList li.good{border-right-color:var(--gold);}
+  #logList li.trap{border-right-color:var(--trap-rose);}
+  #logList li.extra{border-right-color:var(--extra-teal);}
+  #logList::-webkit-scrollbar{width:6px;}
+  #logList::-webkit-scrollbar-thumb{background:var(--zone-border);border-radius:3px;}
+
+  .hand-tray{
+    padding:12px 20px 20px;display:flex;flex-direction:column;gap:8px;
+    background:linear-gradient(0deg, rgba(15,28,51,.85), transparent);
+  }
+  .hand-controls{display:flex;align-items:center;gap:10px;min-height:34px;flex-wrap:wrap;}
+  .hand-controls .hint{font-size:12px;color:var(--parchment-dim);}
+  .pos-btn{
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;padding:6px 14px;border-radius:6px;
+    border:1px solid var(--zone-border);background:rgba(255,255,255,.04);color:var(--parchment);cursor:pointer;transition:.15s;
+  }
+  .pos-btn.on{background:var(--gold);color:#1a1204;border-color:var(--gold);}
+  .pos-btn.cancel{border-color:var(--danger);color:var(--danger-light);}
+  .pos-btn.trap{border-color:var(--trap-rose);color:#f0a0b8;}
+  .pos-btn.extra{border-color:var(--extra-teal);color:#7ee0d0;}
+  .hand-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:150px;}
+  .hcard{
+    width:104px;height:146px;border-radius:8px;border:2px solid var(--zone-border);cursor:pointer;
+    background:linear-gradient(160deg,#1c3358,#0e1c33 65%);padding:6px;display:flex;flex-direction:column;
+    justify-content:space-between;transition:.15s;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .hcard.has-art{padding:0;background:#0a1220;}
+  .hcard.has-art .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .hcard.has-art .overlay{
+    position:absolute;inset:auto 0 0 0;padding:6px;
+    background:linear-gradient(transparent, rgba(0,0,0,.9));
+  }
+  .hcard.spell{background:linear-gradient(160deg,#3a2c5c,#1c1533 65%);border-color:var(--spell-purple);}
+  .hcard.trap{background:linear-gradient(160deg,#5c2c3c,#33151c 65%);border-color:var(--trap-rose);}
+  .hcard:hover{transform:translateY(-8px);}
+  .hcard.chosen{border-color:var(--gold-light);box-shadow:0 0 16px rgba(240,209,138,.55);transform:translateY(-8px);}
+  .hcard .mname{font-size:11px;font-weight:700;color:var(--gold-light);text-align:center;line-height:1.2;}
+  .hcard .mkind{font-size:9px;color:var(--parchment-dim);text-align:center;}
+  .hcard .mstars{font-size:9px;color:var(--gold);text-align:center;}
+  .hcard .mstats{font-family:'Share Tech Mono',monospace;font-size:10px;display:flex;justify-content:space-between;}
+  .hcard .mdesc{font-size:8.5px;color:var(--parchment-dim);text-align:center;line-height:1.2;}
+
+  #gameOverOverlay,#trapModal{
+    position:fixed;inset:0;background:rgba(3,5,10,.88);display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:14px;z-index:50;
+  }
+  #gameOverOverlay.hidden,#trapModal.hidden{display:none;}
+  #gameOverOverlay h2{font-size:38px;color:var(--gold-light);text-shadow:0 0 30px rgba(201,151,58,.5);letter-spacing:2px;}
+  #gameOverOverlay p,#trapModal p{color:var(--parchment-dim);font-size:14px;text-align:center;max-width:360px;}
+  #trapModal h2{font-size:22px;color:#f0a0b8;font-family:'Cinzel',serif;}
+  #trapChoices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  #playAgainBtn{
+    background:linear-gradient(160deg,var(--gold-light),var(--gold));border:none;color:#1a1204;
+    font-family:'Cinzel',serif;font-weight:700;font-size:15px;padding:12px 30px;border-radius:26px;cursor:pointer;
+  }
+
+  @media (max-width:920px){
+    .arena-wrap{flex-direction:column;}
+    .duel-log{width:auto;max-height:160px;}
+    .row.st-row{max-width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>ساحة المبارزة</h1>
+      <div class="sub">أضحية · فخاخ · تأثيرات · Extra Deck · صور مولَّدة</div>
+    </div>
+    <button id="restartBtn">إعادة تشغيل</button>
+  </div>
+
+  <div class="arena-wrap">
+    <div class="duel-arena">
+      <div class="side-info">
+        <div class="name">الخصم (AI)</div>
+        <div class="lp-block">
+          <div class="lp-numbers"><span>نقاط الحياة</span><span id="aiLpNum">8000</span></div>
+          <div class="lp-bar-track"><div class="lp-bar-fill" id="aiLpBar" style="width:100%"></div></div>
+        </div>
+        <div class="pile-stat">المكتبة<b id="aiDeckCount">0</b></div>
+        <div class="pile-stat">المقبرة<b id="aiGraveCount">0</b></div>
+        <div class="pile-stat">اليد<b id="aiHandCount">0</b></div>
+        <div class="pile-stat">إكسترا<b id="aiExtraCount">0</b></div>
+      </div>
+
+      <div class="row st-row" id="aiStField" data-owner="ai"></div>
+      <div class="row monster-row" id="aiField" data-owner="ai"></div>
+
+      <div class="mid-divider">
+        <div class="phase-track" id="phaseTrack"></div>
+        <div class="turn-indicator" id="turnIndicator">—</div>
+        <button id="nextPhaseBtn">المرحلة التالية ◀</button>
+      </div>
+
+      <div class="row monster-row" id="playerField" data-owner="player"></div>
+      <div class="row st-row" id="playerStField" data-owner="player"></div>
+
+      <div class="side-info">
+        <div class="name">أنت</div>
+        <div class="lp-block">
+          <div class="lp-numbers"><span>نقاط الحياة</span><span id="playerLpNum">8000</span></div>
+          <div class="lp-bar-track"><div class="lp-bar-fill" id="playerLpBar" style="width:100%"></div></div>
+        </div>
+        <div class="pile-stat">المكتبة<b id="playerDeckCount">0</b></div>
+        <div class="pile-stat">المقبرة<b id="playerGraveCount">0</b></div>
+        <div class="pile-stat clickable" id="playerExtraPile" title="اضغط لاستدعاء من الـ Extra Deck">إكسترا<b id="playerExtraCount">0</b></div>
+      </div>
+    </div>
+
+    <aside class="duel-log">
+      <h3>سجل المبارزة</h3>
+      <ul id="logList"></ul>
+    </aside>
+  </div>
+
+  <div class="hand-tray">
+    <div class="hand-controls" id="handControls"></div>
+    <div class="hand-cards" id="handCards"></div>
+  </div>
+</div>
+
+<div id="gameOverOverlay" class="hidden">
+  <h2 id="gameOverTitle">—</h2>
+  <p id="gameOverSub">—</p>
+  <button id="playAgainBtn">لعب مرة أخرى</button>
+</div>
+
+<div id="trapModal" class="hidden">
+  <h2>تفعيل فخ؟</h2>
+  <p id="trapModalText">الخصم يهاجم — اختر فخاً أو مرّر.</p>
+  <div id="trapChoices"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const IMG = id => 'output_cards/' + id + '.png';
+
+  /* وحوش المكتبة الرئيسية */
+  const MONSTER_POOL = [
+    {name:'كلب K9 المقاتل', atk:1200, def:800, level:3, qty:2, monsterEffect:'boost_on_summon', effectDesc:'عند الاستدعاء: +300 هجوم'},
+    {name:'ساحر العاصفة', atk:1400, def:1100, level:3, qty:2, monsterEffect:'draw_on_summon', effectDesc:'عند الاستدعاء: اسحب بطاقة'},
+    {name:'الكائن الفضائي الزاحف', atk:1500, def:1000, level:4, qty:2},
+    {name:'فارس الظلام القديم', atk:1700, def:1300, level:4, qty:2, monsterEffect:'pierce', effectDesc:'يخترق الدفاع (ضرر فرق)'},
+    {name:'تنين K9 الحارس', atk:1800, def:1200, level:4, qty:2},
+    {name:'حارس البوابة الحجري', atk:800, def:2600, level:4, qty:2},
+    {name:'جندي الفضاء الطليعي', atk:2000, def:1400, level:5, qty:2, monsterEffect:'boost_on_summon', effectDesc:'عند الاستدعاء: +400 هجوم'},
+    {name:'زعيم كلاب K9', atk:2400, def:1800, level:6, qty:1, monsterEffect:'draw_on_summon', effectDesc:'عند الاستدعاء: اسحب بطاقة'},
+    {name:'مدمر النجوم الفضائي', atk:2600, def:2000, level:7, qty:1},
+    {name:'التنين الأسطوري الذهبي', atk:3000, def:2500, level:8, qty:1},
+    /* صور مولَّدة من output_cards */
+    {id:86988864, name:'3- سنام لاكودا', atk:500, def:1500, level:3, qty:1, monsterEffect:'boost_on_summon', effectDesc:'عند الاستدعاء: +500 هجوم'},
+    {id:11714098, name:'السلحفاة البيضاء عمرها 30 ألف سنة', atk:1250, def:2100, level:5, qty:1},
+    {id:83994646, name:'4-نجمة الدعسوقة من الموت', atk:800, def:1200, level:3, qty:1, monsterEffect:'draw_on_summon', effectDesc:'عند الاستدعاء: اسحب بطاقة'},
+    {id:23771716, name:'7 ملون سمك', atk:1800, def:800, level:4, qty:1},
+    {id:14261867, name:'8- مخالب العقرب', atk:300, def:200, level:2, qty:1, monsterEffect:'boost_on_summon', effectDesc:'عند الاستدعاء: +700 هجوم'},
+    {id:24140059, name:'قطة من سوء الحظ', atk:500, def:300, level:2, qty:1, monsterEffect:'draw_on_summon', effectDesc:'عند الاستدعاء: اسحب بطاقة'},
+  ];
+
+  const SPELL_POOL = [
+    {name:'بحث المجموعة', effect:'draw', desc:'اسحب بطاقة إضافية فوراً.', qty:2},
+    {name:'صاعقة تدمير', effect:'destroy', desc:'دمّر وحش عدو مستهدف.', qty:2},
+    {name:'تجديد الحياة', effect:'heal', desc:'استعِد 1000 نقطة حياة.', qty:1},
+    {id:80181649, name:'حالة لـ K9', effect:'draw', desc:'اسحب بطاقة إضافية.', qty:1},
+    {id:73262676, name:'أ انفجار الخلية المبعثرة', effect:'destroy', desc:'دمّر وحش عدو.', qty:1},
+    {id:6850209, name:'صفقة مع حاكم الظلام', effect:'heal', desc:'استعِد 800 نقطة حياة.', qty:1},
+    {id:44256816, name:'الحركة الأولى منفردة', effect:'draw', desc:'اسحب بطاقة.', qty:1},
+  ];
+
+  const TRAP_POOL = [
+    {name:'مرآة القوة', effect:'destroy_attacker', desc:'عند هجوم عدو: دمّر المهاجم.', qty:2},
+    {name:'درع النفي', effect:'negate_attack', desc:'عند هجوم عدو: ألغِ الهجوم.', qty:2},
+    {name:'أشواك الانتقام', effect:'thorns', desc:'عند هجوم عدو: ألحق 500 ضرراً للمهاجم.', qty:1},
+  ];
+
+  const EXTRA_POOL = [
+    {id:4731783, name:'باو آ تشو، الظل الذي لا ضوء له', atk:2800, def:0, level:0, materials:2, link:true, monsterEffect:'pierce', effectDesc:'ربط · يخترق الدفاع'},
+    {name:'اندماج تنين K9', atk:2900, def:2100, level:8, materials:2, monsterEffect:'boost_on_summon', effectDesc:'اندماج · عند الظهور: +300 هجوم'},
+    {name:'نجم الدمار المدمج', atk:3200, def:2500, level:9, materials:3, monsterEffect:'draw_on_summon', effectDesc:'اندماج · اسحب عند الظهور'},
+  ];
+
+  let uidSeq = 0;
+  function makeCard(base, type){
+    const c = Object.assign({uid:'c'+(uidSeq++), type}, base);
+    delete c.qty;
+    if(c.id) c.img = IMG(c.id);
+    return c;
+  }
+
+  function buildMainDeck(){
+    const deck = [];
+    MONSTER_POOL.forEach(m=>{
+      for(let i=0;i<m.qty;i++) deck.push(makeCard(m, 'monster'));
+    });
+    SPELL_POOL.forEach(s=>{
+      for(let i=0;i<s.qty;i++) deck.push(makeCard(s, 'spell'));
+    });
+    TRAP_POOL.forEach(t=>{
+      for(let i=0;i<t.qty;i++) deck.push(makeCard(t, 'trap'));
+    });
+    return shuffle(deck);
+  }
+
+  function buildExtraDeck(){
+    return EXTRA_POOL.map(e => makeCard(e, 'extra'));
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function tributeNeeded(level){
+    if(!level || level <= 4) return 0;
+    if(level <= 6) return 1;
+    return 2;
+  }
+
+  let state = null;
+  let trapResolve = null;
+
+  function freshPlayer(){
+    return {
+      lp:8000,
+      deck:buildMainDeck(),
+      hand:[],
+      grave:[],
+      extra:buildExtraDeck(),
+      field:[null,null,null,null,null],
+      st:[null,null,null],
+      normalSummonUsed:false,
+    };
+  }
+
+  function initState(){
+    uidSeq = 0;
+    state = {
+      turn:1,
+      active:'player',
+      phase:'main1',
+      player: freshPlayer(),
+      ai: freshPlayer(),
+      selection:null,
+      pendingPosition:'atk',
+      gameOver:false,
+    };
+    for(let i=0;i<5;i++){ drawCard('player'); drawCard('ai'); }
+    log('بدأت المبارزة! أضحية للمستويات العالية، فخاخ، Extra Deck، وصور مولَّدة.', 'good');
+    log('المستوى 5–6 يحتاج أضحية واحدة، 7+ يحتاج اثنتين. اضغط «إكسترا» للاستدعاء الخاص.', '');
+    render();
+  }
+
+  function current(){ return state[state.active]; }
+  function otherKey(){ return state.active==='player' ? 'ai' : 'player'; }
+
+  function drawCard(who){
+    const p = state[who];
+    if(p.deck.length===0){
+      endGame(who==='player' ? 'ai' : 'player', 'نفدت مكتبة ' + (who==='player'?'أوراقك':'الخصم') + '!');
+      return false;
+    }
+    p.hand.push(p.deck.pop());
+    return true;
+  }
+
+  function log(msg, cls){
+    const li = document.createElement('li');
+    li.textContent = msg;
+    if(cls) li.classList.add(cls);
+    const list = document.getElementById('logList');
+    list.appendChild(li);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  const PHASES = ['draw','main1','battle','main2','end'];
+  const PHASE_LABELS = {draw:'سحب', main1:'رئيسية 1', battle:'قتال', main2:'رئيسية 2', end:'نهاية'};
+
+  function nextPhase(){
+    if(state.gameOver || state.active!=='player') return;
+    clearSelection();
+    const idx = PHASES.indexOf(state.phase);
+    if(state.phase==='end'){ endTurn(); return; }
+    state.phase = PHASES[idx+1];
+    if(state.phase==='end'){ endTurn(); return; }
+    render();
+  }
+
+  function endTurn(){
+    const p = current();
+    p.field.forEach(z=>{ if(z) z.hasAttacked=false; });
+    p.normalSummonUsed = false;
+    state.active = otherKey();
+    if(state.active==='player') state.turn++;
+    state.phase = 'draw';
+    clearSelection();
+    runDrawPhase();
+  }
+
+  function runDrawPhase(){
+    if(state.gameOver) return;
+    const skipDraw = (state.turn===1 && state.active==='player');
+    if(!skipDraw){
+      const ok = drawCard(state.active);
+      if(!ok) return;
+      log((state.active==='player'?'سحبت':'الخصم سحب')+' بطاقة.', '');
+    }
+    state[state.active].field.forEach(z=>{ if(z) z.justSummoned=false; });
+    state.phase='main1';
+    render();
+    if(state.active==='ai') setTimeout(runAiTurn, 800);
+  }
+
+  function clearSelection(){ state.selection = null; }
+
+  function occupiedMonsters(owner){
+    return state[owner].field.map((z,i)=>({z,i})).filter(o=>o.z);
+  }
+
+  function emptyMonsterSlot(owner){
+    return state[owner].field.findIndex(z=>!z);
+  }
+
+  function emptyStSlot(owner){
+    return state[owner].st.findIndex(z=>!z);
+  }
+
+  /* ===== يد اللاعب ===== */
+  function selectHandCard(idx){
+    if(state.active!=='player' || state.gameOver) return;
+    if(!['main1','main2'].includes(state.phase)){
+      log('لا يمكنك اللعب إلا في المرحلة الرئيسية.', 'dmg'); return;
+    }
+    const card = state.player.hand[idx];
+    if(!card) return;
+
+    if(card.type==='spell'){
+      playSpell('player', idx);
+      return;
+    }
+    if(card.type==='trap'){
+      const slot = emptyStSlot('player');
+      if(slot===-1){ log('لا توجد خانة سحر/فخ فارغة.', 'dmg'); return; }
+      state.selection = {type:'set-trap', handIndex:idx};
+      log('انقر خانة سحر/فخ فارغة لضبط «'+card.name+'».', 'trap');
+      render();
+      return;
+    }
+
+    if(state.player.normalSummonUsed){
+      log('لقد استخدمت استدعاءك العادي هذا الدور بالفعل.', 'dmg'); return;
+    }
+    if(state.selection && state.selection.type==='hand-monster' && state.selection.handIndex===idx){
+      clearSelection(); render(); return;
+    }
+    const need = tributeNeeded(card.level);
+    const onField = occupiedMonsters('player').length;
+    if(need > onField){
+      log('تحتاج '+need+' أضحية لاستدعاء «'+card.name+'» (لديك '+onField+' فقط).', 'dmg');
+      return;
+    }
+    state.selection = {
+      type:'hand-monster',
+      handIndex:idx,
+      needTribute:need,
+      tributes:[],
+    };
+    state.pendingPosition = 'atk';
+    if(need>0) log('اختر '+need+' وحش/وحوش كأضحية، ثم انقر خانة فارغة.', '');
+    render();
+  }
+
+  function toggleTribute(slot){
+    const sel = state.selection;
+    if(!sel || sel.type!=='hand-monster' || sel.needTribute<=0) return;
+    if(!state.player.field[slot]) return;
+    const ix = sel.tributes.indexOf(slot);
+    if(ix>=0) sel.tributes.splice(ix,1);
+    else {
+      if(sel.tributes.length >= sel.needTribute){
+        log('اخترت العدد المطلوب من الأضاحي بالفعل.', '');
+        return;
+      }
+      sel.tributes.push(slot);
+    }
+    render();
+  }
+
+  function placeMonster(slotIndex){
+    const sel = state.selection;
+    if(!sel || sel.type!=='hand-monster') return;
+    if(state.player.field[slotIndex]) return;
+    if(sel.needTribute > 0 && sel.tributes.length !== sel.needTribute){
+      log('اختر '+sel.needTribute+' أضحية أولاً.', 'dmg'); return;
+    }
+    if(sel.tributes.includes(slotIndex)) return;
+
+    const card = state.player.hand[sel.handIndex];
+    // أرسل الأضاحي للمقبرة
+    sel.tributes.slice().sort((a,b)=>b-a).forEach(s=>{
+      const z = state.player.field[s];
+      if(!z) return;
+      log('أُرسل «'+z.card.name+'» كأضحية.', '');
+      state.player.grave.push(z.card);
+      state.player.field[s] = null;
+    });
+
+    state.player.field[slotIndex] = {
+      card, position: state.pendingPosition, hasAttacked:false, justSummoned:true, faceUp:true,
+    };
+    state.player.hand.splice(sel.handIndex,1);
+    state.player.normalSummonUsed = true;
+    const tribTxt = sel.needTribute ? ' (بأضحية ×'+sel.needTribute+')' : '';
+    log('استدعيت «'+card.name+'» بوضعية '+(state.pendingPosition==='atk'?'الهجوم':'الدفاع')+tribTxt+'.', 'good');
+    clearSelection();
+    triggerMonsterSummon('player', slotIndex);
+    render();
+  }
+
+  function setTrap(slotIndex){
+    const sel = state.selection;
+    if(!sel || sel.type!=='set-trap') return;
+    if(state.player.st[slotIndex]) return;
+    const card = state.player.hand[sel.handIndex];
+    state.player.st[slotIndex] = {card, faceUp:false, setThisTurn:true};
+    state.player.hand.splice(sel.handIndex,1);
+    log('ضبطت الفخ «'+card.name+'» وجهاً لأسفل.', 'trap');
+    clearSelection();
+    render();
+  }
+
+  function playSpell(who, handIndex){
+    const p = state[who];
+    const card = p.hand[handIndex];
+    if(!card || card.type!=='spell') return;
+
+    if(card.effect==='draw'){
+      p.hand.splice(handIndex,1);
+      p.grave.push(card);
+      drawCard(who);
+      log((who==='player'?'فعّلت':'الخصم فعّل')+' «'+card.name+'» وسُحبت بطاقة.', 'good');
+      render();
+      return;
+    }
+    if(card.effect==='heal'){
+      const amt = card.id===6850209 ? 800 : 1000;
+      p.hand.splice(handIndex,1);
+      p.grave.push(card);
+      p.lp = Math.min(8000, p.lp + amt);
+      log((who==='player'?'فعّلت':'الخصم فعّل')+' «'+card.name+'» واستعاد '+amt+' نقطة حياة.', 'good');
+      render();
+      return;
+    }
+    if(card.effect==='destroy'){
+      if(who==='player'){
+        state.selection = {type:'hand-spell-destroy', handIndex};
+        log('اختر وحش الخصم الذي تريد تدميره.', '');
+        render();
+      }
+      // AI handled separately
+      return;
+    }
+  }
+
+  function resolveDestroySpell(slotIndex){
+    const sel = state.selection;
+    if(!sel || sel.type!=='hand-spell-destroy') return;
+    const zone = state.ai.field[slotIndex];
+    if(!zone) return;
+    log('دمّرت «'+zone.card.name+'»!', 'good');
+    destroyMonster('ai', slotIndex);
+    const card = state.player.hand[sel.handIndex];
+    state.player.hand.splice(sel.handIndex,1);
+    state.player.grave.push(card);
+    clearSelection();
+    render();
+  }
+
+  /* ===== تأثيرات الوحوش ===== */
+  function triggerMonsterSummon(owner, slot){
+    const zone = state[owner].field[slot];
+    if(!zone) return;
+    const eff = zone.card.monsterEffect;
+    if(!eff) return;
+    if(eff==='draw_on_summon'){
+      drawCard(owner);
+      log('تأثير «'+zone.card.name+'»: سحب بطاقة!', 'good');
+    } else if(eff==='boost_on_summon'){
+      const boost = zone.card.level >= 5 ? 400 : (zone.card.atk < 600 ? 700 : 300);
+      zone.card = Object.assign({}, zone.card, {atk: zone.card.atk + boost, _boosted:true});
+      log('تأثير «'+zone.card.name+'»: +'+boost+' هجوم!', 'good');
+    }
+  }
+
+  /* ===== Extra Deck ===== */
+  function beginExtraSummon(){
+    if(state.active!=='player' || state.gameOver) return;
+    if(!['main1','main2'].includes(state.phase)){
+      log('الاستدعاء من الإكسترا في المرحلة الرئيسية فقط.', 'dmg'); return;
+    }
+    if(!state.player.extra.length){ log('لا بطاقات في الـ Extra Deck.', 'dmg'); return; }
+    if(emptyMonsterSlot('player')===-1){ log('لا خانة وحش فارغة.', 'dmg'); return; }
+
+    // اختر أول بطاقة إكسترا يمكن استدعاؤها
+    const fieldCount = occupiedMonsters('player').length;
+    const playable = state.player.extra
+      .map((c,i)=>({c,i}))
+      .filter(o => fieldCount >= o.c.materials);
+    if(!playable.length){
+      log('لا تملك مواد كافية لأي بطاقة إكسترا.', 'dmg'); return;
+    }
+    // إن وُجد أكثر من خيار، نأخذ الأقوى المتاح
+    playable.sort((a,b)=> b.c.atk - a.c.atk);
+    const chosen = playable[0];
+    state.selection = {
+      type:'extra-summon',
+      extraIndex: chosen.i,
+      need: chosen.c.materials,
+      materials: [],
+    };
+    log('استدعاء «'+chosen.c.name+'»: اختر '+chosen.c.materials+' مادة/مواد من حقلك.', 'extra');
+    render();
+  }
+
+  function toggleMaterial(slot){
+    const sel = state.selection;
+    if(!sel || sel.type!=='extra-summon') return;
+    if(!state.player.field[slot]) return;
+    const ix = sel.materials.indexOf(slot);
+    if(ix>=0) sel.materials.splice(ix,1);
+    else {
+      if(sel.materials.length >= sel.need) return;
+      sel.materials.push(slot);
+    }
+    if(sel.materials.length === sel.need){
+      finishExtraSummon();
+      return;
+    }
+    render();
+  }
+
+  function finishExtraSummon(){
+    const sel = state.selection;
+    if(!sel || sel.type!=='extra-summon') return;
+    const card = state.player.extra[sel.extraIndex];
+    const slot = emptyMonsterSlot('player');
+    if(slot===-1){ clearSelection(); render(); return; }
+
+    sel.materials.slice().sort((a,b)=>b-a).forEach(s=>{
+      const z = state.player.field[s];
+      if(!z) return;
+      log('مادة: «'+z.card.name+'» → المقبرة.', 'extra');
+      state.player.grave.push(z.card);
+      state.player.field[s] = null;
+    });
+
+    state.player.extra.splice(sel.extraIndex,1);
+    state.player.field[slot] = {
+      card, position:'atk', hasAttacked:false, justSummoned:true, faceUp:true, fromExtra:true,
+    };
+    log('استدعاء خاص من الإكسترا: «'+card.name+'»!', 'extra');
+    clearSelection();
+    triggerMonsterSummon('player', slot);
+    render();
+  }
+
+  /* ===== قتال + فخاخ ===== */
+  function selectAttacker(slotIndex){
+    if(state.active!=='player' || state.phase!=='battle' || state.gameOver) return;
+    const zone = state.player.field[slotIndex];
+    if(!zone) return;
+    if(zone.position!=='atk'){ log('لا يمكن للوحش في وضعية الدفاع أن يهاجم.', 'dmg'); return; }
+    if(zone.justSummoned){ log('هذا الوحش استُدعي هذا الدور ولا يمكنه الهجوم بعد.', 'dmg'); return; }
+    if(zone.hasAttacked){ log('هذا الوحش هاجم بالفعل هذا الدور.', 'dmg'); return; }
+    if(state.selection && state.selection.type==='attacker' && state.selection.slotIndex===slotIndex){
+      clearSelection(); render(); return;
+    }
+    state.selection = {type:'attacker', slotIndex};
+    render();
+  }
+
+  function declareAttack(targetSlot){
+    const sel = state.selection;
+    if(!sel || sel.type!=='attacker') return;
+    const atkZone = state.player.field[sel.slotIndex];
+    if(!atkZone) return;
+
+    const enemyHasMonsters = state.ai.field.some(z=>z);
+    if(targetSlot===null){
+      if(enemyHasMonsters){ log('لا يمكنك الهجوم المباشر بينما يمتلك الخصم وحوشاً.', 'dmg'); return; }
+      offerTrapResponse('ai', sel.slotIndex, null, (stopped)=>{
+        if(stopped || !state.player.field[sel.slotIndex]){ clearSelection(); render(); return; }
+        const atk = state.player.field[sel.slotIndex].card.atk;
+        dealDamage('ai', atk);
+        log('«'+state.player.field[sel.slotIndex].card.name+'» هاجم مباشرةً وألحق '+atk+' ضرراً!', 'dmg');
+        state.player.field[sel.slotIndex].hasAttacked = true;
+        clearSelection();
+        checkGameOver();
+        render();
+      });
+      return;
+    }
+    offerTrapResponse('ai', sel.slotIndex, targetSlot, (stopped)=>{
+      if(stopped || !state.player.field[sel.slotIndex] || !state.ai.field[targetSlot]){
+        clearSelection(); render(); return;
+      }
+      resolveCombat('player', sel.slotIndex, 'ai', targetSlot);
+    });
+  }
+
+  function offerTrapResponse(defender, attSlot, defSlot, continueFn){
+    const attackerOwner = defender==='ai' ? 'player' : 'ai';
+    const traps = state[defender].st
+      .map((z,i)=>({z,i}))
+      .filter(o => o.z && !o.z.faceUp && !o.z.setThisTurn);
+
+    if(!traps.length){ continueFn(false); return; }
+
+    if(defender==='ai'){
+      // AI يفعّل فخاً مفيداً تلقائياً
+      const att = state[attackerOwner].field[attSlot];
+      if(!att){ continueFn(false); return; }
+      let chosen = null;
+      for(const t of traps){
+        const e = t.z.card.effect;
+        if(e==='destroy_attacker' && att.card.atk >= 1500){ chosen = t; break; }
+        if(e==='negate_attack' && att.card.atk >= 2000){ chosen = t; break; }
+        if(e==='thorns'){ chosen = t; break; }
+      }
+      if(!chosen){ continueFn(false); return; }
+      activateTrap(defender, chosen.i, attackerOwner, attSlot, (stopped)=>{
+        if(stopped) continueFn(true);
+        else continueFn(false);
+      });
+      return;
+    }
+
+    // لاعب يدافع ضد هجوم AI
+    showTrapModal(traps, (trapSlot)=>{
+      if(trapSlot===null){ continueFn(false); return; }
+      activateTrap('player', trapSlot, 'ai', attSlot, (stopped)=>{
+        continueFn(!!stopped);
+      });
+    });
+  }
+
+  function showTrapModal(traps, cb){
+    const modal = document.getElementById('trapModal');
+    const choices = document.getElementById('trapChoices');
+    document.getElementById('trapModalText').textContent = 'الخصم يهاجم! فعّل فخاً أو مرّر.';
+    choices.innerHTML = '';
+    traps.forEach(t=>{
+      const btn = document.createElement('button');
+      btn.className = 'pos-btn trap';
+      btn.textContent = t.z.card.name;
+      btn.onclick = ()=>{ modal.classList.add('hidden'); cb(t.i); };
+      choices.appendChild(btn);
+    });
+    const pass = document.createElement('button');
+    pass.className = 'pos-btn cancel';
+    pass.textContent = 'تمرير';
+    pass.onclick = ()=>{ modal.classList.add('hidden'); cb(null); };
+    choices.appendChild(pass);
+    modal.classList.remove('hidden');
+  }
+
+  function activateTrap(owner, stSlot, attackerOwner, attSlot, afterFn){
+    const st = state[owner].st[stSlot];
+    if(!st){ afterFn(false); return; }
+    const card = st.card;
+    const attZone = state[attackerOwner].field[attSlot];
+    log((owner==='player'?'فعّلت':'الخصم فعّل')+' الفخ «'+card.name+'»!', 'trap');
+    state[owner].grave.push(card);
+    state[owner].st[stSlot] = null;
+
+    if(card.effect==='negate_attack'){
+      if(attZone) attZone.hasAttacked = true;
+      log('أُلغي الهجوم!', 'trap');
+      clearSelection();
+      render();
+      afterFn(true); // الهجوم توقف
+      return;
+    }
+    if(card.effect==='destroy_attacker'){
+      if(attZone){
+        log('دُمّر المهاجم «'+attZone.card.name+'»!', 'trap');
+        destroyMonster(attackerOwner, attSlot);
+      }
+      clearSelection();
+      render();
+      afterFn(true);
+      return;
+    }
+    if(card.effect==='thorns'){
+      dealDamage(attackerOwner, 500);
+      log('أشواك الانتقام: 500 ضرر!', 'trap');
+      checkGameOver();
+      render();
+      afterFn(false); // يستمر الهجوم
+      return;
+    }
+    afterFn(false);
+  }
+
+  function resolveCombat(attOwner, attSlot, defOwner, defSlot){
+    const attZone = state[attOwner].field[attSlot];
+    const defZone = state[defOwner].field[defSlot];
+    if(!attZone || !defZone){ clearSelection(); render(); return; }
+    const a = attZone.card, d = defZone.card;
+    const pierce = a.monsterEffect==='pierce';
+
+    if(defZone.position==='atk'){
+      if(a.atk > d.atk){
+        log('«'+a.name+'» يهاجم «'+d.name+'»: يُدمَّر ويلحق '+(a.atk-d.atk)+' ضرراً!', 'dmg');
+        destroyMonster(defOwner, defSlot);
+        dealDamage(defOwner, a.atk - d.atk);
+      } else if(a.atk === d.atk){
+        log('«'+a.name+'» و«'+d.name+'» بنفس القوة — يُدمَّران معاً!', '');
+        destroyMonster(attOwner, attSlot);
+        destroyMonster(defOwner, defSlot);
+      } else {
+        log('«'+a.name+'» يُدمَّر ويتلقى صاحبه '+(d.atk-a.atk)+' ضرراً!', 'dmg');
+        destroyMonster(attOwner, attSlot);
+        dealDamage(attOwner, d.atk - a.atk);
+      }
+    } else {
+      if(a.atk > d.def){
+        log('«'+a.name+'» يخترق دفاع «'+d.name+'» ويدمّره!', 'dmg');
+        destroyMonster(defOwner, defSlot);
+        if(pierce){
+          const diff = a.atk - d.def;
+          dealDamage(defOwner, diff);
+          log('تأثير الاختراق: +'+diff+' ضرر!', 'good');
+        }
+      } else if(a.atk === d.def){
+        log('«'+a.name+'» يصطدم بدفاع «'+d.name+'» — لا شيء يُدمَّر.', '');
+      } else {
+        log('دفاع «'+d.name+'» صمد! ضرر ارتداد '+(d.def-a.atk)+'.', 'dmg');
+        dealDamage(attOwner, d.def - a.atk);
+      }
+    }
+    if(state[attOwner].field[attSlot]) state[attOwner].field[attSlot].hasAttacked = true;
+    clearSelection();
+    checkGameOver();
+    render();
+  }
+
+  function destroyMonster(owner, slot){
+    const zone = state[owner].field[slot];
+    if(!zone) return;
+    state[owner].grave.push(zone.card);
+    state[owner].field[slot] = null;
+  }
+
+  function dealDamage(owner, amount){
+    if(amount<=0) return;
+    state[owner].lp = Math.max(0, state[owner].lp - amount);
+  }
+
+  function checkGameOver(){
+    if(state.player.lp<=0) endGame('ai', 'نفدت نقاط حياتك.');
+    else if(state.ai.lp<=0) endGame('player', 'نفدت نقاط حياة الخصم.');
+  }
+
+  function endGame(winner, reason){
+    if(state.gameOver) return;
+    state.gameOver = true;
+    document.getElementById('gameOverTitle').textContent = winner==='player' ? '🏆 لقد فزت!' : '💀 خسرت المبارزة';
+    document.getElementById('gameOverSub').textContent = reason;
+    document.getElementById('gameOverOverlay').classList.remove('hidden');
+  }
+
+  /* ===== AI ===== */
+  function runAiTurn(){
+    if(state.gameOver) return;
+    aiMainPhase(()=>{
+      state.phase = 'battle';
+      render();
+      setTimeout(()=> aiBattlePhase(()=>{
+        state.phase = 'main2';
+        render();
+        setTimeout(()=>{ state.phase='end'; endTurn(); }, 500);
+      }), 600);
+    });
+  }
+
+  function aiMainPhase(cb){
+    const ai = state.ai;
+
+    // تعويذة تدمير
+    const destroyIdx = ai.hand.findIndex(c=>c.type==='spell' && c.effect==='destroy');
+    const playerMonsterIdx = state.player.field.findIndex(z=>z);
+    if(destroyIdx!==-1 && playerMonsterIdx!==-1){
+      const card = ai.hand[destroyIdx];
+      const target = state.player.field[playerMonsterIdx];
+      log('الخصم فعّل «'+card.name+'» ودمّر «'+target.card.name+'»!', 'dmg');
+      destroyMonster('player', playerMonsterIdx);
+      ai.hand.splice(destroyIdx,1);
+      ai.grave.push(card);
+      render();
+    }
+
+    // سحب / شفاء
+    const utilIdx = ai.hand.findIndex(c=>c.type==='spell' && (c.effect==='draw'||c.effect==='heal'));
+    if(utilIdx!==-1){
+      playSpell('ai', utilIdx);
+    }
+
+    // ضبط فخ
+    const trapIdx = ai.hand.findIndex(c=>c.type==='trap');
+    const stSlot = emptyStSlot('ai');
+    if(trapIdx!==-1 && stSlot!==-1){
+      const card = ai.hand[trapIdx];
+      ai.st[stSlot] = {card, faceUp:false, setThisTurn:true};
+      ai.hand.splice(trapIdx,1);
+      log('الخصم ضبط فخاً وجهاً لأسفل.', 'trap');
+      render();
+    }
+
+    setTimeout(()=>{
+      // Extra إن أمكن
+      const fieldCount = occupiedMonsters('ai').length;
+      const ex = ai.extra.map((c,i)=>({c,i})).filter(o=>fieldCount>=o.c.materials);
+      if(ex.length && emptyMonsterSlot('ai')!==-1){
+        ex.sort((a,b)=>b.c.atk-a.c.atk);
+        const pick = ex[0];
+        const mats = occupiedMonsters('ai').slice(0, pick.c.materials);
+        mats.sort((a,b)=>b.i-a.i).forEach(m=>{
+          ai.grave.push(m.z.card);
+          ai.field[m.i] = null;
+        });
+        const slot = emptyMonsterSlot('ai');
+        const card = ai.extra.splice(pick.i,1)[0];
+        ai.field[slot] = {card, position:'atk', hasAttacked:false, justSummoned:true, faceUp:true, fromExtra:true};
+        log('الخصم استدعى من الإكسترا «'+card.name+'»!', 'extra');
+        triggerMonsterSummon('ai', slot);
+        render();
+      }
+
+      // استدعاء عادي مع أضحية
+      if(!ai.normalSummonUsed){
+        const monsters = ai.hand.map((c,i)=>({c,i})).filter(o=>o.c.type==='monster');
+        monsters.sort((x,y)=> y.c.atk - x.c.atk);
+        for(const chosen of monsters){
+          const need = tributeNeeded(chosen.c.level);
+          const onField = occupiedMonsters('ai');
+          if(need > onField.length) continue;
+          let slot = emptyMonsterSlot('ai');
+          if(need>0){
+            // أضحية أضعف الوحوش
+            const trib = onField.slice().sort((a,b)=>a.z.card.atk-b.z.card.atk).slice(0,need);
+            trib.sort((a,b)=>b.i-a.i).forEach(m=>{
+              ai.grave.push(m.z.card);
+              ai.field[m.i] = null;
+            });
+            slot = emptyMonsterSlot('ai');
+          }
+          if(slot===-1) break;
+          const isWall = chosen.c.def > chosen.c.atk + 400;
+          ai.field[slot] = {card:chosen.c, position:isWall?'def':'atk', hasAttacked:false, justSummoned:true, faceUp:true};
+          ai.hand.splice(chosen.i,1);
+          ai.normalSummonUsed = true;
+          log('الخصم استدعى «'+chosen.c.name+'»'+(need?' (أضحية ×'+need+')':'')+'.', '');
+          triggerMonsterSummon('ai', slot);
+          break;
+        }
+      }
+      // فخاخ مضبوطة سابقاً تصبح قابلة للتفعيل
+      ai.st.forEach(z=>{ if(z) z.setThisTurn=false; });
+      state.player.st.forEach(z=>{ if(z) z.setThisTurn=false; });
+      render();
+      cb();
+    }, 450);
+  }
+
+  function aiBattlePhase(cb){
+    const ai = state.ai;
+    const attackers = ai.field
+      .map((z,i)=>({z,i}))
+      .filter(o=>o.z && o.z.position==='atk' && !o.z.justSummoned && !o.z.hasAttacked);
+
+    let idx = 0;
+    function nextAttack(){
+      if(idx>=attackers.length || state.gameOver){ cb(); return; }
+      const {z, i} = attackers[idx++];
+      // قد يُدمَّر المهاجم بفخ سابق
+      if(!ai.field[i]){ setTimeout(nextAttack, 200); return; }
+
+      const enemyMonsters = state.player.field.map((zz,ii)=>({zz,ii})).filter(o=>o.zz);
+
+      function doAttack(targetSlot){
+        offerTrapResponse('player', i, targetSlot, (negated)=>{
+          // negated من activateTrap عبر afterFn(true) — نتحقق إن المهاجم ما زال
+          if(negated === true || !ai.field[i]){ setTimeout(nextAttack, 500); return; }
+          if(targetSlot===null){
+            dealDamage('player', ai.field[i].card.atk);
+            log('«'+ai.field[i].card.name+'» هاجمك مباشرةً وألحق '+ai.field[i].card.atk+' ضرراً!', 'dmg');
+            ai.field[i].hasAttacked = true;
+            checkGameOver();
+            render();
+          } else {
+            if(!state.player.field[targetSlot]){ setTimeout(nextAttack, 400); return; }
+            resolveCombat('ai', i, 'player', targetSlot);
+          }
+          setTimeout(nextAttack, 650);
+        });
+      }
+
+      if(enemyMonsters.length===0){
+        doAttack(null);
+        return;
+      }
+      enemyMonsters.sort((a,b)=>{
+        const va = a.zz.position==='atk'? a.zz.card.atk : a.zz.card.def;
+        const vb = b.zz.position==='atk'? b.zz.card.atk : b.zz.card.def;
+        return va - vb;
+      });
+      doAttack(enemyMonsters[0].ii);
+    }
+    nextAttack();
+  }
+
+  // إصلاح: activateTrap يستدعي afterFn(true/false) لكن offerTrapResponse للاعب يمرّر النتيجة
+  // نعيد لف offerTrapResponse للاعب ليمرّر negated بشكل صحيح — تم أعلاه
+
+  /* ===== العرض ===== */
+  function cardArtInner(card, compact){
+    const stars = (card.type==='monster'||card.type==='extra') && card.level
+      ? '★'.repeat(Math.min(card.level,12)) : (card.link ? 'LINK' : '');
+    const kind =
+      card.type==='spell' ? 'سحر' :
+      card.type==='trap' ? 'فخ' :
+      card.type==='extra' ? (card.link?'ربط':'إكسترا') : 'وحش';
+    const stats = (card.type==='monster'||card.type==='extra')
+      ? '<div class="mstats"><span>ATK '+card.atk+'</span><span>'+(card.link?'—':'DEF '+card.def)+'</span></div>'
+      : '<div class="mdesc">'+(card.desc||'')+'</div>';
+    const body =
+      '<div class="mname">'+card.name+'</div>'+
+      (stars ? '<div class="mstars">'+stars+'</div>' : '<div class="mkind">'+kind+'</div>')+
+      stats;
+    if(card.img){
+      return '<img class="art" src="'+card.img+'" alt="" onerror="this.style.display=\'none\'">'+
+             '<div class="overlay">'+body+'</div>';
+    }
+    return body;
+  }
+
+  function renderField(owner){
+    const el = document.getElementById(owner==='player' ? 'playerField' : 'aiField');
+    el.innerHTML = '';
+    const sel = state.selection;
+
+    state[owner].field.forEach((zone, i)=>{
+      const div = document.createElement('div');
+      div.className = 'zone';
+      div.dataset.slot = i;
+
+      if(owner==='ai' && sel){
+        if(sel.type==='attacker' && zone) div.classList.add('valid-target');
+        if(sel.type==='hand-spell-destroy' && zone) div.classList.add('valid-target');
+      }
+      if(owner==='player' && sel){
+        if(sel.type==='hand-monster' && !zone &&
+           (sel.needTribute===0 || sel.tributes.length===sel.needTribute)){
+          div.classList.add('valid-target');
+        }
+        if(sel.type==='hand-monster' && zone && sel.needTribute>0){
+          div.classList.add('tribute-pick');
+        }
+        if(sel.type==='extra-summon' && zone){
+          div.classList.add('material-pick');
+        }
+        if(sel.type==='extra-summon' && !zone && sel.materials.length===sel.need){
+          /* auto finishes */
+        }
+      }
+
+      if(zone){
+        const c = document.createElement('div');
+        const picked =
+          (sel && sel.type==='hand-monster' && sel.tributes && sel.tributes.includes(i)) ||
+          (sel && sel.type==='extra-summon' && sel.materials && sel.materials.includes(i));
+        c.className = 'mcard' +
+          (zone.card.img ? ' has-art' : '') +
+          (zone.position==='def' ? ' def-pos' : '') +
+          (picked ? ' picked' : '');
+        if(owner==='player' && state.phase==='battle' && state.active==='player' &&
+           zone.position==='atk' && !zone.justSummoned && !zone.hasAttacked){
+          c.classList.add('selectable');
+        }
+        if(sel && sel.type==='attacker' && owner==='player' && sel.slotIndex===i){
+          c.classList.add('selected-attacker');
+        }
+        c.innerHTML = cardArtInner(zone.card) +
+          '<span class="postag">'+(zone.position==='atk'?'هجوم':'دفاع')+
+          (zone.justSummoned?' · جديد':'')+(zone.fromExtra?' · إكسترا':'')+'</span>'+
+          (zone.card.monsterEffect ? '<span class="efftag">تأثير</span>' : '');
+        div.appendChild(c);
+      } else {
+        const lbl = document.createElement('div');
+        lbl.className = 'zone-label';
+        lbl.textContent = 'خانة وحش';
+        div.appendChild(lbl);
+      }
+      el.appendChild(div);
+    });
+  }
+
+  function renderStField(owner){
+    const el = document.getElementById(owner==='player' ? 'playerStField' : 'aiStField');
+    el.innerHTML = '';
+    const sel = state.selection;
+    state[owner].st.forEach((zone, i)=>{
+      const div = document.createElement('div');
+      div.className = 'zone';
+      div.dataset.slot = i;
+      if(owner==='player' && sel && sel.type==='set-trap' && !zone){
+        div.classList.add('valid-target');
+      }
+      if(zone){
+        if(zone.faceUp){
+          const c = document.createElement('div');
+          c.className = 'mcard' + (zone.card.img ? ' has-art' : '');
+          c.innerHTML = cardArtInner(zone.card);
+          div.appendChild(c);
+        } else {
+          const fd = document.createElement('div');
+          fd.className = 'facedown' + (zone.card.type==='trap' ? ' trap' : '');
+          fd.textContent = owner==='player' ? (zone.card.type==='trap'?'فخ':'سحر') : '?';
+          div.appendChild(fd);
+        }
+      } else {
+        const lbl = document.createElement('div');
+        lbl.className = 'zone-label';
+        lbl.textContent = 'سحر / فخ';
+        div.appendChild(lbl);
+      }
+      el.appendChild(div);
+    });
+  }
+
+  function renderHand(){
+    const el = document.getElementById('handCards');
+    el.innerHTML = '';
+    state.player.hand.forEach((card, i)=>{
+      const div = document.createElement('div');
+      const chosen = state.selection && state.selection.handIndex===i;
+      div.className = 'hcard' +
+        (card.img ? ' has-art' : '') +
+        (card.type==='spell' ? ' spell' : '') +
+        (card.type==='trap' ? ' trap' : '') +
+        (chosen ? ' chosen' : '');
+      div.dataset.hand = i;
+      div.innerHTML = cardArtInner(card);
+      el.appendChild(div);
+    });
+
+    const controls = document.getElementById('handControls');
+    controls.innerHTML = '';
+    const sel = state.selection;
+    if(sel && sel.type==='hand-monster'){
+      const trib = sel.needTribute
+        ? ' · أضاحي: '+sel.tributes.length+'/'+sel.needTribute
+        : '';
+      controls.innerHTML =
+        '<span class="hint">اختر الوضعية ثم خانة فارغة'+trib+':</span>'+
+        '<button class="pos-btn'+(state.pendingPosition==='atk'?' on':'')+'" id="posAtk">هجوم</button>'+
+        '<button class="pos-btn'+(state.pendingPosition==='def'?' on':'')+'" id="posDef">دفاع</button>'+
+        '<button class="pos-btn cancel" id="posCancel">إلغاء</button>';
+    } else if(sel && sel.type==='set-trap'){
+      controls.innerHTML = '<span class="hint">انقر خانة سحر/فخ فارغة لضبط الفخ...</span>'+
+        '<button class="pos-btn cancel" id="posCancel">إلغاء</button>';
+    } else if(sel && sel.type==='hand-spell-destroy'){
+      controls.innerHTML = '<span class="hint">انقر وحش الخصم المستهدف...</span>'+
+        '<button class="pos-btn cancel" id="posCancel">إلغاء</button>';
+    } else if(sel && sel.type==='extra-summon'){
+      controls.innerHTML = '<span class="hint">اختر مواد الإكسترا: '+sel.materials.length+'/'+sel.need+'</span>'+
+        '<button class="pos-btn cancel" id="posCancel">إلغاء</button>';
+    } else if(sel && sel.type==='attacker'){
+      const enemyHasMonsters = state.ai.field.some(z=>z);
+      controls.innerHTML = '<span class="hint">انقر وحش الخصم'+
+        (enemyHasMonsters?'':' أو شريط الخصم للهجوم المباشر')+'...</span>'+
+        '<button class="pos-btn cancel" id="posCancel">إلغاء</button>';
+    } else {
+      const hints = {
+        draw:'مرحلة السحب...',
+        main1:'رئيسية 1 — وحوش / سحر / فخاخ / إكسترا.',
+        battle:'قتال — انقر وحشاً بوضعية الهجوم.',
+        main2:'رئيسية 2.',
+        end:'نهاية الدور.',
+      };
+      controls.innerHTML =
+        '<span class="hint">'+(state.active==='player'?hints[state.phase]:'دور الخصم...')+'</span>'+
+        (state.active==='player' && ['main1','main2'].includes(state.phase)
+          ? '<button class="pos-btn extra" id="btnExtra">استدعاء إكسترا</button>' : '');
+    }
+  }
+
+  function renderTopInfo(){
+    document.getElementById('playerLpNum').textContent = state.player.lp;
+    document.getElementById('aiLpNum').textContent = state.ai.lp;
+    document.getElementById('playerLpBar').style.width = Math.max(0,state.player.lp/8000*100)+'%';
+    document.getElementById('aiLpBar').style.width = Math.max(0,state.ai.lp/8000*100)+'%';
+    document.getElementById('playerDeckCount').textContent = state.player.deck.length;
+    document.getElementById('aiDeckCount').textContent = state.ai.deck.length;
+    document.getElementById('playerGraveCount').textContent = state.player.grave.length;
+    document.getElementById('aiGraveCount').textContent = state.ai.grave.length;
+    document.getElementById('aiHandCount').textContent = state.ai.hand.length;
+    document.getElementById('playerExtraCount').textContent = state.player.extra.length;
+    document.getElementById('aiExtraCount').textContent = state.ai.extra.length;
+
+    const pile = document.getElementById('playerExtraPile');
+    pile.classList.toggle('on', !!(state.selection && state.selection.type==='extra-summon'));
+
+    const track = document.getElementById('phaseTrack');
+    track.innerHTML = '';
+    PHASES.forEach(p=>{
+      const d = document.createElement('div');
+      d.className = 'phase-dot' + (p===state.phase ? ' active':'');
+      d.textContent = PHASE_LABELS[p];
+      track.appendChild(d);
+    });
+    document.getElementById('turnIndicator').textContent =
+      'دور رقم '+state.turn+' — '+(state.active==='player'?'دورك':'دور الخصم');
+
+    const nextBtn = document.getElementById('nextPhaseBtn');
+    nextBtn.disabled = state.active!=='player' || state.gameOver;
+    nextBtn.textContent = state.phase==='end' ? 'إنهاء الدور ◀' : 'المرحلة التالية ◀';
+  }
+
+  function render(){
+    renderField('player');
+    renderField('ai');
+    renderStField('player');
+    renderStField('ai');
+    renderHand();
+    renderTopInfo();
+  }
+
+  /* ===== أحداث ===== */
+  document.getElementById('handCards').addEventListener('click', e=>{
+    const c = e.target.closest('.hcard');
+    if(!c) return;
+    selectHandCard(parseInt(c.dataset.hand,10));
+  });
+
+  document.getElementById('handControls').addEventListener('click', e=>{
+    if(e.target.id==='posAtk'){ state.pendingPosition='atk'; render(); }
+    else if(e.target.id==='posDef'){ state.pendingPosition='def'; render(); }
+    else if(e.target.id==='posCancel'){ clearSelection(); render(); }
+    else if(e.target.id==='btnExtra'){ beginExtraSummon(); }
+  });
+
+  document.getElementById('playerExtraPile').addEventListener('click', beginExtraSummon);
+
+  document.getElementById('playerField').addEventListener('click', e=>{
+    const zoneEl = e.target.closest('.zone');
+    if(!zoneEl) return;
+    const slot = parseInt(zoneEl.dataset.slot,10);
+    const sel = state.selection;
+    if(sel && sel.type==='hand-monster'){
+      if(state.player.field[slot] && sel.needTribute>0){ toggleTribute(slot); return; }
+      if(!state.player.field[slot]){ placeMonster(slot); return; }
+    }
+    if(sel && sel.type==='extra-summon' && state.player.field[slot]){
+      toggleMaterial(slot); return;
+    }
+    if(state.phase==='battle'){ selectAttacker(slot); }
+  });
+
+  document.getElementById('playerStField').addEventListener('click', e=>{
+    const zoneEl = e.target.closest('.zone');
+    if(!zoneEl) return;
+    const slot = parseInt(zoneEl.dataset.slot,10);
+    if(state.selection && state.selection.type==='set-trap') setTrap(slot);
+  });
+
+  document.getElementById('aiField').addEventListener('click', e=>{
+    const zoneEl = e.target.closest('.zone');
+    if(!zoneEl) return;
+    const slot = parseInt(zoneEl.dataset.slot,10);
+    if(state.selection && state.selection.type==='attacker'){ declareAttack(slot); return; }
+    if(state.selection && state.selection.type==='hand-spell-destroy'){ resolveDestroySpell(slot); return; }
+  });
+
+  document.querySelector('.arena-wrap').addEventListener('click', e=>{
+    const info = e.target.closest('.side-info');
+    if(!info) return;
+    if(info.querySelector('#aiLpNum') && state.selection && state.selection.type==='attacker'){
+      declareAttack(null);
+    }
+  });
+
+  document.getElementById('nextPhaseBtn').addEventListener('click', nextPhase);
+  function restart(){
+    document.getElementById('gameOverOverlay').classList.add('hidden');
+    document.getElementById('trapModal').classList.add('hidden');
+    document.getElementById('logList').innerHTML='';
+    initState();
+  }
+  document.getElementById('restartBtn').addEventListener('click', restart);
+  document.getElementById('playAgainBtn').addEventListener('click', restart);
+
+  // عند نهاية دور اللاعب: الفخاخ تصبح قابلة للتفعيل
+  const _endTurn = endTurn;
+  endTurn = function(){
+    state.player.st.forEach(z=>{ if(z) z.setThisTurn=false; });
+    state.ai.st.forEach(z=>{ if(z) z.setThisTurn=false; });
+    _endTurn();
+  };
+
+  initState();
+})();
+</script>
+</body>
+</html>
